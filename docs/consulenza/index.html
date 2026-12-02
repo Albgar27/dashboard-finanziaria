@@ -8858,9 +8858,12 @@ html.scuro #view-smart #andamento-fi{border-top:1px solid rgba(255,236,210,.16)}
  &lt;button type=&quot;button&quot; id=&quot;presSucc&quot; aria-label=&quot;Sezione successiva&quot;&gt;›&lt;/button&gt;
  &lt;span class=&quot;vs vt&quot;&gt;&lt;/span&gt;
  &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;scenari&quot;&gt;Scenari&lt;/button&gt;
+ &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;tempo&quot; data-est hidden&gt;Effetto tempo&lt;/button&gt;
+ &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;sogni&quot; data-est hidden&gt;I tuoi sogni&lt;/button&gt;
  &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;valore&quot;&gt;Valore&lt;/button&gt;
  &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;oro&quot;&gt;ValoreOro&lt;/button&gt;
  &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;smart&quot;&gt;Smart&lt;/button&gt;
+ &lt;button type=&quot;button&quot; class=&quot;vt&quot; data-pv=&quot;lettera&quot; data-est hidden&gt;Lettera dal futuro&lt;/button&gt;
  &lt;span class=&quot;vs&quot;&gt;&lt;/span&gt;
  &lt;button type=&quot;button&quot; id=&quot;presZoomMeno&quot; aria-label=&quot;Riduci il testo&quot;&gt;A−&lt;/button&gt;
  &lt;button type=&quot;button&quot; id=&quot;presZoomPiu&quot; aria-label=&quot;Ingrandisci il testo&quot;&gt;A+&lt;/button&gt;
@@ -11562,7 +11565,11 @@ window.DATI = {
  var bPrec = document.getElementById(&#x27;presPrec&#x27;); if(bPrec) bPrec.addEventListener(&#x27;click&#x27;, function(){ vai(-1); });
  var bSucc = document.getElementById(&#x27;presSucc&#x27;); if(bSucc) bSucc.addEventListener(&#x27;click&#x27;, function(){ vai(1); });
  if(barra) Array.prototype.forEach.call(barra.querySelectorAll(&#x27;[data-pv]&#x27;), function(b){
+   /* schede della dashboard unica che non stanno in questa pagina (effetto tempo, sogni, lettera): le apre la dashboard */
+   var presEst = function(){ try{ return window.parent !== window &amp;&amp; window.parent.__presVai; }catch(e){ return null; } };
+   if(b.hasAttribute(&#x27;data-est&#x27;)) b.hidden = !presEst();
    b.addEventListener(&#x27;click&#x27;, function(){
+     if(b.hasAttribute(&#x27;data-est&#x27;)){ var f = presEst(); if(f) f(b.getAttribute(&#x27;data-pv&#x27;)); return; }
      attiva(b.getAttribute(&#x27;data-pv&#x27;), true);
      setTimeout(aggiornaBarra, 60);
    });
@@ -13858,7 +13865,7 @@ body.pres .mo{top:0}
 .mo-seg button{background:none;border:0;color:#E3D8CA;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:.9rem;font-family:inherit}.mo-seg button[aria-pressed=true]{background:#fff;color:#1C1712;font-weight:600}
 /* ruota */
 .mo-rc{position:relative;display:grid;justify-items:center;gap:16px}
-.mo-wheel{width:min(420px,86vw);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.mo-wheel{width:min(420px,86vw);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}.mo-wheel{pointer-events:none}.mo-rc .mo-btn{position:relative;z-index:2}
 .mo-ptr{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .mo-res{display:flex;gap:14px;align-items:center}.mo-ic{font-size:3rem;width:72px;height:72px;display:grid;place-items:center;border-radius:20px;background:rgba(255,255,255,.07)}
 .mo-flash{animation:moFl .9s}@keyframes moFl{0%{box-shadow:0 0 0 0 rgba(242,166,90,.6)}100%{box-shadow:0 0 0 18px rgba(242,166,90,0)}}
