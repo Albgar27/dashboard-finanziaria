@@ -260,6 +260,22 @@ html.mattina .impc{background:rgba(255,250,243,.96)}html.sera .impc{background:r
 @media print{.top,.foot,.hint{display:none}}
 
 @keyframes drawl{to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes popc{from{opacity:0;transform:scale(0)}}
+@keyframes fadeu{from{opacity:0;transform:translateY(8px)}}
+@keyframes dropin{from{opacity:0;transform:translateY(-18px)}}
+::view-transition-group(*){animation-duration:.85s;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
+.stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.stp .sc{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.stp .sc i{font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.stp .sc b{font-size:clamp(14px,1.9vh,16px)}
+.stp .sc.nx{border-style:dashed;opacity:.7}
+.sum{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin-top:6px}
+.sum div{background:var(--glass2);border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sum i{font-style:normal;font-size:13px;color:var(--ink3)}
+.sum b{font-size:clamp(18px,2.6vh,24px);color:var(--pc);white-space:nowrap}
+.slide.morphed .fb,.slide.morphed .pl{animation:none}
 .card::before,.slide.on .card::before{display:none;animation:none}
 .cover h1{font-size:clamp(36px,6.6vh,76px);max-width:18ch}
 .qp h3{font-size:clamp(15px,2.1vh,18px);line-height:1.3}
@@ -297,6 +313,7 @@ var nf0 = new Intl.NumberFormat('en-GB', {maximumFractionDigits: 0});
 function eurk(v){ return (v < 0 ? '−' : '+') + '€' + nf0.format(Math.abs(Math.round(v / 1000))) + 'k'; }
 function svgIn(el, w, h, inner, aria){ el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + aria + '">' + inner + '</svg>'; return el.firstChild; }
 function T(x, y, s, cls, extra){ return '<text x="' + x + '" y="' + y + '" class="' + (cls || 'ax') + '" ' + (extra || '') + '>' + s + '</text>'; }
+function AN(n, dur, del, extra){ return ' style="' + (extra ? extra + ';' : '') + 'transform-box:fill-box;transform-origin:' + (n === 'growx' ? 'left center' : 'center') + ';animation:' + n + ' ' + dur + 's cubic-bezier(.2,.8,.2,1) ' + del + 's both"'; }
 function size(el){ return {w: Math.max(260, el.clientWidth), h: Math.max(200, el.clientHeight)}; }
 
 var slides = [];
@@ -326,16 +343,17 @@ S_('<div class="card"><div class="kick rv">1 · The question</div><h2 class="rv 
      var rows = [{n: 'Employees', min: 10, max: 3000, sme: 45, old: 250, neu: 1000, f: function(v){ return nf0.format(v); }},
                  {n: 'Turnover, € million', min: 1, max: 1000, sme: 6, old: 50, neu: 450, f: function(v){ return '€' + v + 'M'; }}];
      rows.forEach(function(r, i){
-       var y = H * (i ? .72 : .3), X = function(v){ return L + (Math.log10(v) - Math.log10(r.min)) / (Math.log10(r.max) - Math.log10(r.min)) * (R - L); };
-       s += '<rect x="' + L + '" y="' + (y - 24) + '" width="' + (X(r.neu) - L) + '" height="48" rx="14" fill="var(--acc)" opacity=".10"/>';
-       s += T(L, y - 42, r.n, 'vl');
+       var y = H * (i ? .72 : .3), d = i * .5, X = function(v){ return L + (Math.log10(v) - Math.log10(r.min)) / (Math.log10(r.max) - Math.log10(r.min)) * (R - L); };
+       s += T(L, y - 42, r.n, 'vl', AN('fadeu', .5, d));
        s += '<line x1="' + L + '" x2="' + R + '" y1="' + y + '" y2="' + y + '" class="axl" stroke-width="2"/>';
-       s += '<line class="grw" x1="' + X(r.sme) + '" x2="' + X(r.neu) + '" y1="' + y + '" y2="' + y + '" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 5"/>';
-       s += '<line x1="' + X(r.old) + '" x2="' + X(r.old) + '" y1="' + (y - 14) + '" y2="' + (y + 14) + '" stroke="var(--ink3)" stroke-width="2" stroke-dasharray="3 3"/>' + T(X(r.old), y + 36, 'before ' + r.f(r.old), 'vl2', 'text-anchor="middle"');
-       s += '<line x1="' + X(r.neu) + '" x2="' + X(r.neu) + '" y1="' + (y - 20) + '" y2="' + (y + 20) + '" stroke="var(--ink)" stroke-width="3"/>' + T(X(r.neu), y + 36, 'now ' + r.f(r.neu), 'vl', 'text-anchor="middle"');
-       s += '<circle class="glow pulse" cx="' + X(r.sme) + '" cy="' + y + '" r="9" fill="var(--acc)"/>' + T(X(r.sme), y - 16, 'SME ' + r.f(r.sme), 'vl', 'text-anchor="middle"');
+       /* the old threshold appears first, then the line jumps right to the new one */
+       s += '<g' + AN('fadeu', .5, d + .2) + '><line x1="' + X(r.old) + '" x2="' + X(r.old) + '" y1="' + (y - 14) + '" y2="' + (y + 14) + '" stroke="var(--ink3)" stroke-width="2" stroke-dasharray="3 3"/>' + T(X(r.old), y + 36, 'before ' + r.f(r.old), 'vl2', 'text-anchor="middle"') + '</g>';
+       s += '<rect x="' + L + '" y="' + (y - 24) + '" width="' + (X(r.neu) - L) + '" height="48" rx="14" fill="var(--acc)" opacity=".10"' + AN('growx', 1.1, d + .7) + '/>';
+       s += '<g' + AN('dropin', .6, d + 1.5) + '><line x1="' + X(r.neu) + '" x2="' + X(r.neu) + '" y1="' + (y - 20) + '" y2="' + (y + 20) + '" stroke="var(--ink)" stroke-width="3"/>' + T(X(r.neu), y + 36, 'now ' + r.f(r.neu), 'vl', 'text-anchor="middle"') + '</g>';
+       s += '<line x1="' + X(r.sme) + '" x2="' + X(r.neu) + '" y1="' + y + '" y2="' + y + '" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 5"' + AN('growx', 1, d + 1.9) + '/>';
+       s += '<g' + AN('popc', .6, d + .4) + '><circle class="glow pulse" cx="' + X(r.sme) + '" cy="' + y + '" r="9" fill="var(--acc)"/></g>' + T(X(r.sme), y - 16, 'SME ' + r.f(r.sme), 'vl', 'text-anchor="middle"' + AN('fadeu', .5, d + .6));
      });
-     s += T(L + 8, H * .51, 'Left of the line: no reporting duty', 'vl2');
+     s += T(L + 8, H * .51, 'Left of the line: no reporting duty', 'vl2', AN('fadeu', .6, 3));
      svgIn(el, W, H, s, 'Our SME against old and new CSRD thresholds');
    },
    'With the Omnibus I package, published in February this year, the EU took almost all small and medium-sized companies out of mandatory sustainability reporting. The CSRD now applies only above 1,000 employees and 450 million euro of turnover. On top of that, a small supplier can refuse its customers\' requests that go beyond the voluntary VSME standard. So for an SME there is no legal obligation anymore. That leaves a simple question: if nobody forces a small company to deal with social issues, why should it? Our answer is that some of these issues are not about reporting, they are about costs. The case we look at is care work. We ask whether, for a manufacturing SME, the risk of losing skills because of unpredictable shifts is financially material. And whether investing in predictable schedules and cross-training pays off even without any legal requirement.');
@@ -366,37 +384,39 @@ S_('<div class="card"><div class="kick rv">2 · The case</div><h2 class="rv d1">
 S_('<div class="card"><div class="kick rv">3 · The mechanism</div><h2 class="rv d1">Rigid schedules push carers out, and the cost comes back to the firm</h2>' +
    '<p class="lead rv d2">Claudia Goldin calls it <b>greedy work</b>: jobs that pay off disproportionately for people who are always available. A shift that changes at the last minute is exactly that.</p>' +
    '<div class="flow" style="margin-top:auto">' +
-   '<div class="fb"><div class="fk">Step 1</div><b>Last-minute shifts</b><span>Availability is rewarded, predictability is not.</span></div><div class="fa">→</div>' +
-   '<div class="fb"><div class="fk">Step 2</div><b>Carers cannot keep up</b><span>In Italy mostly mothers, caring for children or parents.</span></div><div class="fa">→</div>' +
-   '<div class="fb"><div class="fk">Step 3</div><b>Fewer hours or exit</b><span>The child penalty, often against their will.</span></div><div class="fa">→</div>' +
-   '<div class="fb hot"><div class="fk">Step 4</div><b>Cost back to the <span>firm</span></b><span>Lost skills, absences, training whoever comes next.</span></div></div>' +
+   '<div class="fb" data-vt="1"><div class="fk">Step 1</div><b>Last-minute shifts</b><span>Availability is rewarded, predictability is not.</span></div><div class="fa">→</div>' +
+   '<div class="fb" data-vt="2"><div class="fk">Step 2</div><b>Carers cannot keep up</b><span>In Italy mostly mothers, caring for children or parents.</span></div><div class="fa">→</div>' +
+   '<div class="fb" data-vt="3"><div class="fk">Step 3</div><b>Fewer hours or exit</b><span>The child penalty, often against their will.</span></div><div class="fa">→</div>' +
+   '<div class="fb hot" data-vt="4"><div class="fk">Step 4</div><b>Cost back to the <span>firm</span></b><span>Lost skills, absences, training whoever comes next.</span></div></div>' +
    '<div class="arrows rv d3" style="margin-top:16px"><div class="box"><h3>The worker</h3><p>Someone with care duties cannot commute an hour to another job: few outside options.</p></div><div class="box"><h3>The firm</h3><p>A thin local labour market: few candidates with the same skills to choose from.</p></div></div>' +
    '<div class="src">Goldin (2014), A Grand Gender Convergence; Goldin (2021), Career and Family.</div></div>', null,
    'The theory we saw in class explains why this happens. Claudia Goldin calls it greedy work: jobs that pay off disproportionately for people who are always available. A shift that changes at the last minute is exactly that. People with care responsibilities, in Italy mostly mothers, cannot offer that kind of availability. So they cut their hours, often against their will, or they leave. This is the child penalty. The local labour market adds the second piece. Someone with care duties cannot commute an hour to another job, so they have few outside options. But the firm, too, has few candidates with the same skills to choose from. The cost of a rigid schedule does not stay with the worker: it comes back to the firm as lost skills, absences, and time spent training whoever comes next.');
 
 /* 4 · evidence */
 S_('<div class="card"><div class="kick rv">4 · The Italian evidence</div><h2 class="rv d1">Italian data confirm each step of the chain</h2>' +
-   '<div class="tiles rv d2">' +
+   '<div class="stp"><div class="sc" data-vt="1"><i>Step 1</i><b>Last-minute shifts</b></div><div class="sc" data-vt="2"><i>Step 2</i><b>Carers cannot keep up</b></div><div class="sc" data-vt="3"><i>Step 3</i><b>Fewer hours or exit</b></div><div class="sc nx" data-vt="4"><i>Step 4 · next</i><b>Cost back to the firm</b></div></div>' +
+   '<div class="grow" style="margin-top:14px"><div class="col f15 rv d3"><div class="leg"><span><i style="background:var(--ink3)"></i>Comparison group</span><span><i style="background:var(--acc)"></i>Group at risk</span></div><div class="chart" id="chDumb"></div></div>' +
+   '<div class="col f1 rv d4"><div class="tiles" style="grid-template-columns:1fr 1fr;gap:10px">' +
    '<div class="tile"><div class="n" data-c="59770">0</div><div class="l">parents\' resignations validated in 2025</div></div>' +
    '<div class="tile"><div class="n">68<small>%</small></div><div class="l">by mothers: 40,628</div></div>' +
-   '<div class="tile"><div class="n">38<small>%</small></div><div class="l">of reasons given: difficulty combining work and childcare</div></div>' +
-   '<div class="tile"><div class="n">28<small>%</small></div><div class="l">of reasons given: problems with the job itself</div></div></div>' +
-   '<div class="grow" style="margin-top:14px"><div class="col f15 rv d3"><div class="leg"><span><i style="background:var(--ink3)"></i>Comparison group</span><span><i style="background:var(--acc)"></i>Group at risk</span></div><div class="chart" id="chDumb"></div></div>' +
-   '<div class="col f1 rv d4"><ul class="pts"><li><b>Who leaves:</b> two thirds of parents who resign are mothers.</li><li><b>Flexibility matters:</b> Biasi and De Paola follow 330,000+ mothers; among the reasons for the private–public gap they point to more predictable hours.</li><li><b>Who stays:</b> more than half of women in part-time would like full-time. Skills lost, or used only halfway.</li></ul></div></div>' +
+   '<div class="tile"><div class="n">38<small>%</small></div><div class="l">of reasons given: combining work and childcare</div></div>' +
+   '<div class="tile"><div class="n">28<small>%</small></div><div class="l">of reasons given: the job itself</div></div></div>' +
+   '<ul class="pts" style="margin-top:14px"><li><b>Flexibility matters:</b> Biasi and De Paola (330,000+ mothers) point to more predictable hours behind the private–public gap.</li><li><b>Skills lost</b>, or used only halfway.</li></ul></div></div>' +
    '<div class="src">INL (2026), Table 22: shares of all 99,138 reasons given. Biasi &amp; De Paola (2026). Carta et al. (2023), Banca d\'Italia.</div></div>',
    function(){
      var el = document.getElementById('chDumb'), z = size(el), W = z.w, H = z.h, ml = 10, mr = 20, X = function(v){ return ml + v / 60 * (W - ml - mr); }, s = '';
-     var R = [{l: 'Mothers leaving the job in the year of the first birth', a: [2, 5], at: 'Public 2–5%', b: 17, bt: 'Private ~17%'},
-              {l: 'Childcare as a reason for resigning', a: 10.3, at: 'Men 10.3%', b: 46.4, bt: 'Women 46.4%'},
-              {l: 'Women in part-time who want full-time', a: 20, at: 'EU < 1 in 5', b: 50, bt: 'Italy > 1 in 2'}];
+     var R = [{st: 'Step 1', l: 'Mothers leaving the job in the year of the first birth', a: [2, 5], at: 'Public 2–5%', b: 17, bt: 'Private ~17%'},
+              {st: 'Step 2', l: 'Childcare as a reason for resigning', a: 10.3, at: 'Men 10.3%', b: 46.4, bt: 'Women 46.4%'},
+              {st: 'Step 3', l: 'Women in part-time who want full-time', a: 20, at: 'EU < 1 in 5', b: 50, bt: 'Italy > 1 in 2'}];
      for (var v = 0; v <= 60; v += 20) s += '<line class="axl" x1="' + X(v) + '" x2="' + X(v) + '" y1="10" y2="' + (H - 22) + '"/>' + T(X(v), H - 4, v + '%', 'ax', 'text-anchor="middle"');
      R.forEach(function(r, i){
-       var y = 30 + i * (H - 60) / 3 + 26, av = r.a.length ? r.a[1] : r.a;
-       s += T(ml, y - 22, r.l, 'vl');
-       s += '<line x1="' + X(av) + '" x2="' + X(r.b) + '" y1="' + y + '" y2="' + y + '" stroke="var(--ink3)" stroke-width="3" opacity=".5"/>';
-       if (r.a.length) s += '<rect x="' + X(r.a[0]) + '" y="' + (y - 8) + '" width="' + (X(r.a[1]) - X(r.a[0])) + '" height="16" rx="8" fill="var(--ink3)"/>' + T(X(r.a[0]), y + 26, r.at, 'vl2');
-       else s += '<circle cx="' + X(r.a) + '" cy="' + y + '" r="8" fill="var(--ink3)"/>' + T(X(r.a), y + 26, r.at, 'vl2', 'text-anchor="middle"');
-       s += '<circle class="glow" cx="' + X(r.b) + '" cy="' + y + '" r="9" fill="var(--acc)"/>' + T(X(r.b), y + 26, r.bt, 'vl', 'text-anchor="' + (r.a.length ? 'start' : 'middle') + '"');
+       var y = 30 + i * (H - 60) / 3 + 26, av = r.a.length ? r.a[1] : r.a, d = .3 + i * .55;
+       s += '<g' + AN('fadeu', .4, d) + '>' + T(ml, y - 22, '<tspan style="fill:var(--acc)">' + r.st + '</tspan>  ' + r.l, 'vl') + '</g>';
+       /* comparison group first, then the line stretches to the group at risk */
+       if (r.a.length) s += '<rect x="' + X(r.a[0]) + '" y="' + (y - 8) + '" width="' + (X(r.a[1]) - X(r.a[0])) + '" height="16" rx="8" fill="var(--ink3)"' + AN('popc', .45, d + .15) + '/>' + T(X(r.a[0]), y + 26, r.at, 'vl2', AN('fadeu', .4, d + .25));
+       else s += '<circle cx="' + X(r.a) + '" cy="' + y + '" r="8" fill="var(--ink3)"' + AN('popc', .45, d + .15) + '/>' + T(X(r.a), y + 26, r.at, 'vl2', 'text-anchor="middle"' + AN('fadeu', .4, d + .25));
+       s += '<line x1="' + X(av) + '" x2="' + X(r.b) + '" y1="' + y + '" y2="' + y + '" stroke="var(--ink3)" stroke-width="3" opacity=".5"' + AN('growx', .8, d + .35) + '/>';
+       s += '<g' + AN('popc', .5, d + 1.05) + '><circle class="glow" cx="' + X(r.b) + '" cy="' + y + '" r="9" fill="var(--acc)"/></g>' + T(X(r.b), y + 26, r.bt, 'vl', 'text-anchor="' + (r.a.length ? 'start' : 'middle') + '"' + AN('fadeu', .4, d + 1.2));
      });
      svgIn(el, W, H, s, 'Comparisons from Italian data');
      document.querySelectorAll('.slide.on [data-c]').forEach(function(n){ conta(n, +n.dataset.c, function(x){ return nf0.format(x); }, 1600); });
@@ -408,23 +428,29 @@ S_('<div class="card"><div class="kick rv">5 · Quantifying the hidden cost</div
    '<div class="grow"><div class="col f1 rv d2"><div class="big" id="bigCost">€0</div><div class="sub">a year, 8.7% of an EBITDA of €600,000</div>' +
    '<div class="mini" style="grid-template-columns:1fr 1fr"><div>Cost per technician exit<b>€28,000</b></div><div>Exits a year on average<b>1.5</b></div><div>Gross salary (RAL)<b>€35,000</b></div><div>Total cost to the firm<b>€47,000 · ~€27/h</b></div></div>' +
    '<ul class="pts" style="margin-top:14px"><li><b>Telebit CFO:</b> workforce risks become outside-in financial risks when they disrupt operations.</li><li><b>Vitis Capital:</b> in small manufacturers critical know-how sits with one or two technicians.</li></ul></div>' +
-   '<div class="col f15 rv d3"><div class="leg"><span><i style="background:var(--acc)"></i>1.5 exits × €28,000 = €42,000</span><span><i style="background:var(--acc2)"></i>Unplanned absences €10,000</span><span><i style="background:var(--chip);border:1px solid var(--line)"></i>Rest of EBITDA</span></div><div class="chart" id="chCost"></div></div></div>' +
+   '<div class="col f15 rv d3"><div class="chart" id="chCost"></div></div></div>' +
    '<div class="src">Boushey &amp; Glynn (2012): median replacement cost 21% of salary across occupations. For specialised technicians recruiting, a 4–6 month learning curve, scrap and overtime push it to about 80%.</div></div>',
    function(){
      conta(document.getElementById('bigCost'), 52000, function(v){ return '€' + nf0.format(v); }, 1600);
-     var el = document.getElementById('chCost'), z = size(el), W = z.w, H = z.h, L = 6, R = W - 10, s = '', bw = R - L;
-     var y1 = H * .2;
-     s += T(L, y1 - 14, 'The loss inside an EBITDA of €600,000', 'vl');
-     s += '<rect x="' + L + '" y="' + y1 + '" width="' + bw + '" height="38" rx="12" fill="var(--chip)" stroke="var(--line)"/>';
-     s += '<rect x="' + L + '" y="' + y1 + '" width="' + (bw * 42 / 600) + '" height="38" rx="0" fill="var(--acc)" class="glow"/>';
-     s += '<rect x="' + (L + bw * 42 / 600) + '" y="' + y1 + '" width="' + (bw * 10 / 600) + '" height="38" fill="var(--acc2)"/>';
-     s += T(L + bw * 52 / 600 + 10, y1 + 25, '8.7%', 'vl');
-     var y2 = H * .66, X = function(p){ return L + p / 100 * bw; };
-     s += T(L, y2 - 40, 'Replacement cost per exit, share of annual salary', 'vl');
-     for (var p = 0; p <= 100; p += 25) s += '<line class="axl" x1="' + X(p) + '" x2="' + X(p) + '" y1="' + (y2 - 18) + '" y2="' + (y2 + 18) + '"/>' + T(X(p), y2 + 52, p + '%', 'ax', 'text-anchor="middle"');
-     s += '<line x1="' + X(21) + '" x2="' + X(80) + '" y1="' + y2 + '" y2="' + y2 + '" stroke="var(--ink3)" stroke-width="3" opacity=".5"/>';
-     s += '<circle cx="' + X(21) + '" cy="' + y2 + '" r="8" fill="var(--ink3)"/>' + T(X(21), y2 + 30, 'All occupations 21% · €7,350', 'vl2', 'text-anchor="middle"');
-     s += '<circle class="glow" cx="' + X(80) + '" cy="' + y2 + '" r="10" fill="var(--acc)"/>' + T(X(80), y2 + 30, 'Technicians 80% · €28,000', 'vl', 'text-anchor="middle"');
+     var el = document.getElementById('chCost'), z = size(el), W = z.w, H = z.h, L = 6, R = W - 10, bw = R - L, s = '';
+     var C = 330, t = Math.max(10, (H - C) / 2), bx = function(k){ return L + bw * k / 600; };
+     /* block 1: the loss inside EBITDA */
+     s += T(L, t + 14, 'The loss inside an EBITDA of €600,000', 'vl', AN('fadeu', .4, .1));
+     s += '<rect x="' + L + '" y="' + (t + 28) + '" width="' + bw + '" height="46" rx="14" fill="var(--chip)" stroke="var(--line)"' + AN('growx', .8, .2) + '/>';
+     s += '<rect x="' + L + '" y="' + (t + 28) + '" width="' + (bx(42) - L) + '" height="46" fill="var(--acc)" class="glow"' + AN('growx', .7, 1) + '/>';
+     s += '<rect x="' + bx(42) + '" y="' + (t + 28) + '" width="' + (bx(52) - bx(42)) + '" height="46" fill="var(--acc2)"' + AN('growx', .4, 1.6) + '/>';
+     s += T(bx(52) + 14, t + 59, '8.7%', 'vl', AN('fadeu', .4, 1.9, 'font-size:22px'));
+     s += T(R - 6, t + 59, '€548,000 left', 'vl2', 'text-anchor="end"' + AN('fadeu', .4, 1));
+     s += '<g' + AN('fadeu', .5, 2.1) + '><rect x="' + L + '" y="' + (t + 90) + '" width="12" height="12" rx="3" fill="var(--acc)"/>' + T(L + 20, t + 101, 'Exits: 1.5 × €28,000 = €42,000', 'vl2') +
+          '<rect x="' + L + '" y="' + (t + 114) + '" width="12" height="12" rx="3" fill="var(--acc2)"/>' + T(L + 20, t + 125, 'Unplanned absences: €10,000', 'vl2') + '</g>';
+     /* block 2: replacement cost */
+     var y2 = t + 250, X = function(p){ return L + 6 + p / 100 * (bw - 12); };
+     s += T(L, t + 186, 'Replacement cost per exit, share of annual salary', 'vl', AN('fadeu', .4, 2.3));
+     for (var p = 0; p <= 100; p += 25) s += '<line class="axl" x1="' + X(p) + '" x2="' + X(p) + '" y1="' + (y2 - 22) + '" y2="' + (y2 + 22) + '"/>' + T(X(p), y2 + 72, p + '%', 'ax', 'text-anchor="middle"');
+     s += '<circle cx="' + X(21) + '" cy="' + y2 + '" r="8" fill="var(--ink3)"' + AN('popc', .4, 2.5) + '/>' + T(X(21), y2 + 34, 'All occupations 21% · €7,350', 'vl2', 'text-anchor="middle"' + AN('fadeu', .4, 2.6));
+     s += '<line x1="' + X(21) + '" x2="' + X(80) + '" y1="' + y2 + '" y2="' + y2 + '" stroke="var(--ink3)" stroke-width="3" opacity=".5"' + AN('growx', .9, 2.7) + '/>';
+     s += '<g' + AN('popc', .5, 3.5) + '><circle class="glow" cx="' + X(80) + '" cy="' + y2 + '" r="11" fill="var(--acc)"/></g>' + T(X(80), y2 + 34, 'Technicians 80% · €28,000', 'vl', 'text-anchor="middle"' + AN('fadeu', .4, 3.6));
+     s += T((X(21) + X(80)) / 2, y2 - 14, '× 3.8', 'vl', 'text-anchor="middle"' + AN('fadeu', .4, 3.7, 'fill:var(--acc)'));
      svgIn(el, W, H, s, 'Yearly loss within EBITDA and replacement cost comparison');
    },
    'Thank you Alberto. Alberto showed how unpredictable shifts push skilled workers out of the firm. Now, let\'s put numbers on this mechanism for our 45-employee manufacturing SME, assuming 6 million euros in revenue, 600,000 euros in EBITDA, and 12 critical technical roles. Why does this matter financially? As Telebit\'s CFO highlighted in our practitioner session, social risks in the workforce become outside-in financial risks when they disrupt operations. And as Vitis Capital reminded us, in small manufacturers, critical know-how is often concentrated in just one or two technicians. In the HR literature, Boushey and Glynn estimate a median replacement cost of 21% of annual salary across all occupations, but for specialized manufacturing technicians, recruiting, four to six months of learning curve, scrap, and overtime push that cost to around 80% of gross salary, or 28,000 euros per exit. Losing just 1.5 technicians a year on average, plus covering unplanned absences, costs our SME 52,000 euros per year, nearly 9% of its entire EBITDA.');
@@ -515,15 +541,17 @@ S_('<div class="card"><div class="kick rv">9 · External validity</div><h2 class
 /* 10 · conclusion */
 S_('<div class="card"><div class="kick rv">10 · Conclusion</div><h2 class="rv d1">Omnibus I removed the duty to report, not the cost of losing skilled people</h2>' +
    '<div class="pil">' +
-   '<div class="pl" style="--pc:var(--ink3)"><div class="pn">OPTION A</div><h3>Do nothing</h3><div class="pb"><b>−€52k</b><span>a year, almost 9% of EBITDA</span></div><p>Zero upfront cost, the loss repeats every year.</p></div>' +
-   '<div class="pl" style="--pc:var(--c3)"><div class="pn">OPTION B</div><h3>Raise wages 8%</h3><div class="pb"><b>−€32k</b><span>net EBITDA a year</span></div><p>Costs more than it saves and leaves the real problem: a carer cannot plan around a shift that changes the day before.</p></div>' +
-   '<div class="pl" style="--pc:var(--acc)"><div class="pn">OPTION C</div><h3>Predictable shifts + cross-training</h3><div class="pb"><b>+€13k</b><span>in year 1, then +€27k a year</span></div><p>€22,000 then €8,000 a year. Fewer than one technical exit prevented a year is enough to break even.</p></div></div>' +
+   '<div class="pl" data-vt="a" style="--pc:var(--ink3)"><div class="pn">OPTION A</div><h3>Do nothing</h3><div class="pb"><b>−€52k</b><span>a year, almost 9% of EBITDA</span></div><p>Zero upfront cost, the loss repeats every year.</p></div>' +
+   '<div class="pl" data-vt="b" style="--pc:var(--c3)"><div class="pn">OPTION B</div><h3>Raise wages 8%</h3><div class="pb"><b>−€32k</b><span>net EBITDA a year</span></div><p>Costs more than it saves and leaves the real problem: a carer cannot plan around a shift that changes the day before.</p></div>' +
+   '<div class="pl" data-vt="c" style="--pc:var(--acc)"><div class="pn">OPTION C</div><h3>Predictable shifts + cross-training</h3><div class="pb"><b>+€13k</b><span>in year 1, then +€27k a year</span></div><p>€22,000 then €8,000 a year. Fewer than one technical exit prevented a year is enough to break even.</p></div></div>' +
    '<div class="chips rv d3" style="margin-top:14px"><span><b>KPI 1</b> · fewer last-minute shift changes per employee</span><span><b>KPI 2</b> · more critical tasks covered by at least two trained workers</span><span><b>KPI 3</b> · better retention of critical technicians</span></div>' +
    '<p class="lead rv d4" style="margin-top:14px;margin-bottom:0">It depends on the firm, but for the right firm it is simply a good decision. Thank you, we welcome your questions.</p></div>', null,
    'Let\'s go back to the question we started with: if the law no longer forces a small company to act, why should it? Our answer is: it depends on the firm, but for the right firm it is simply a good decision. We compared three options. Doing nothing costs 52,000 euros a year, almost 9% of EBITDA. Raising wages by 8% costs more than it saves, and leaves the real problem untouched: a carer cannot plan her life around a shift that changes the day before. Predictable schedules and cross-training cost 22,000 euros in the first year and 8,000 after that. In our base case they pay back from the first year, and preventing fewer than one technical exit per year is enough to break even. How would we know it works? Three signals: fewer last-minute shift changes per employee, more critical tasks covered by at least two trained workers, and better retention of critical technicians. Omnibus I removed the obligation to report. It did not remove the cost of losing skilled people. For a firm like ours, managing that cost is a business choice. Thank you, we welcome your questions.');
 
 /* 11 · references */
-S_('<div class="card"><div class="kick rv">11 · References</div><h2 class="rv d1">References</h2><div class="legal rv d2" style="margin-top:10px;font-size:14.5px">' +
+S_('<div class="card"><div class="kick rv">11 · References</div><h2 class="rv d1">References</h2>' +
+   '<div class="sum"><div data-vt="a" style="--pc:var(--ink3)"><i>A · Do nothing</i><b>−€52k</b></div><div data-vt="b" style="--pc:var(--c3)"><i>B · Wages +8%</i><b>−€32k</b></div><div data-vt="c" style="--pc:var(--acc)"><i>C · Predictable shifts + cross-training</i><b>+€13k → +€27k</b></div></div>' +
+   '<div class="legal rv d2" style="margin-top:18px;font-size:14.5px">' +
    '<p>Biasi, B. &amp; De Paola, M. (2026). [title and journal / working paper to complete].</p>' +
    '<p>Boushey, H. &amp; Glynn, S. J. (2012). There Are Significant Business Costs to Replacing Employees. Center for American Progress.</p>' +
    '<p>Carta, F., et al. (2023). [title to complete]. Banca d\'Italia.</p>' +
@@ -544,7 +572,6 @@ function go(i){
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === cur) return;
   var prev = cur; cur = i;
-  track.style.transform = 'translateX(' + (-100 * i) + '%)';
   document.documentElement.style.setProperty('--px', (-i * 1.6) + '%');
   slides.forEach(function(s, k){ if (k !== i) s.node.classList.remove('on'); });
   dots.querySelectorAll('button').forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
@@ -553,9 +580,33 @@ function go(i){
   bar.style.width = ((i + 1) / slides.length * 100) + '%';
   nts.textContent = slides[i].notes || 'No script for this slide.';
   var s = slides[i];
-  setTimeout(function(){ if (cur !== i) return; s.node.classList.add('on'); if (s.enter) s.enter(); }, prev < 0 ? 50 : 560);
+  if (prev >= 0 && morph(slides[prev].node, s.node, i)) {}
+  else {
+    track.style.transform = 'translateX(' + (-100 * i) + '%)';
+    setTimeout(function(){ if (cur !== i) return; s.node.classList.add('on'); if (s.enter) s.enter(); }, prev < 0 ? 50 : 560);
+  }
   try { history.replaceState(null, '', '#s=' + (i + 1)); } catch(e){}
   if (i > 0) document.getElementById('hint').style.opacity = 0;
+}
+/* adjacent slides that share [data-vt] pieces morph into each other instead of sliding */
+function morph(oldN, newN, i){
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  var olds = oldN.querySelectorAll('[data-vt]'), news = newN.querySelectorAll('[data-vt]');
+  if (!olds.length || !news.length) return false;
+  var have = {}; olds.forEach(function(e){ have[e.dataset.vt] = 1; });
+  var shared = false; news.forEach(function(e){ if (have[e.dataset.vt]) shared = true; });
+  if (!shared) return false;
+  olds.forEach(function(e){ e.style.viewTransitionName = 'vt-' + e.dataset.vt; });
+  track.style.transition = 'none';
+  var vt = document.startViewTransition(function(){
+    olds.forEach(function(e){ e.style.viewTransitionName = ''; });
+    news.forEach(function(e){ e.style.viewTransitionName = 'vt-' + e.dataset.vt; });
+    track.style.transform = 'translateX(' + (-100 * i) + '%)';
+    oldN.classList.remove('on'); newN.classList.add('on', 'morphed');
+    var s = slides[i]; if (s.enter) s.enter();
+  });
+  vt.finished.finally(function(){ news.forEach(function(e){ e.style.viewTransitionName = ''; }); track.style.transition = ''; setTimeout(function(){ newN.classList.remove('morphed'); }, 50); });
+  return true;
 }
 function redraw(){ var s = slides[cur]; if (s && s.enter) s.enter(); }
 document.getElementById('prev').addEventListener('click', function(ev){ ev.stopPropagation(); go(cur - 1); });
