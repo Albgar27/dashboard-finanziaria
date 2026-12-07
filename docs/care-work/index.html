@@ -293,16 +293,14 @@ body.shownts .nts{display:block}
 <header class="top">
  <div class="tit">Care work as a financial risk<span>Manufacturing SME · after Omnibus I</span></div>
  <div class="sp"></div>
- <button class="pill" id="ntsBtn" aria-pressed="false" title="Speaker script (N)">Script</button>
  <div class="cap" id="cnt"></div>
  <div class="tema" role="group" aria-label="Theme"><button data-t="mattina">Day</button><button data-t="sera">Evening</button></div>
  <button class="pill" id="fs" title="Full screen (F)">⤢</button>
 </header>
 <div class="prog"><i id="bar"></i></div>
 <main class="stage"><div class="track" id="track"></div></main>
-<div class="nts" id="nts"></div>
 <footer class="foot"><button class="nav" id="prev" aria-label="Back">‹</button><div class="dots" id="dots"></div><button class="nav" id="next" aria-label="Next">›</button></footer>
-<div class="hint" id="hint">click, space or → to advance · F full screen · N script</div>
+<div class="hint" id="hint">click, space or → to advance · F full screen</div>
 <script>
 (function(){
 'use strict';
@@ -324,7 +322,7 @@ S_('<div class="card cover"><div class="aur"><i></i><i></i><i></i></div><div cla
    '<h1 class="rv d1">If the law no longer forces a small firm, why should it act?</h1>' +
    '<p class="lead rv d2">Care work as a financially material risk for a 45-employee manufacturing SME, after Omnibus I.</p>' +
    '<div class="tags rv d3"><span>Omnibus I</span><span>Greedy work</span><span>Italian evidence</span><span>ERM</span><span>Cost-benefit</span></div>' +
-   '<div class="start rv d4">Click anywhere or press <b>→</b> to start · <b>N</b> for the script</div></div>',
+   '<div class="start rv d4">Click anywhere or press <b>→</b> to start</div></div>',
    function(){ var n = document.getElementById('covN'); if (n) setTimeout(function(){ conta(n, 52000, function(v){ return nf0.format(v); }, 2400); }, 400); });
 
 /* 1 · the question */
@@ -355,8 +353,7 @@ S_('<div class="card"><div class="kick rv">1 · The question</div><h2 class="rv 
      });
      s += T(L + 8, H * .51, 'Left of the line: no reporting duty', 'vl2', AN('fadeu', .6, 3));
      svgIn(el, W, H, s, 'Our SME against old and new CSRD thresholds');
-   },
-   'With the Omnibus I package, published in February this year, the EU took almost all small and medium-sized companies out of mandatory sustainability reporting. The CSRD now applies only above 1,000 employees and 450 million euro of turnover. On top of that, a small supplier can refuse its customers\' requests that go beyond the voluntary VSME standard. So for an SME there is no legal obligation anymore. That leaves a simple question: if nobody forces a small company to deal with social issues, why should it? Our answer is that some of these issues are not about reporting, they are about costs. The case we look at is care work. We ask whether, for a manufacturing SME, the risk of losing skills because of unpredictable shifts is financially material. And whether investing in predictable schedules and cross-training pays off even without any legal requirement.');
+   });
 
 /* 2 · the case */
 S_('<div class="card"><div class="kick rv">2 · The case</div><h2 class="rv d1">45 people, 12 critical roles, shifts that change overnight</h2>' +
@@ -377,8 +374,7 @@ S_('<div class="card"><div class="kick rv">2 · The case</div><h2 class="rv d1">
        s += '<circle cx="' + (x0 + c * g) + '" cy="' + (y0 + w * g) + '" r="' + r + '" fill="' + (crit ? 'var(--acc)' : 'var(--chip)') + '" stroke="' + (crit ? 'none' : 'var(--line)') + '" class="' + (crit ? 'glow' : '') + '" style="opacity:0;animation:pop .5s ' + (i * 0.025).toFixed(3) + 's both"/>'; }
      svgIn(el, z.w, z.h, s, '45 employees, 12 of them critical technicians');
      document.querySelectorAll('.slide.on [data-c]').forEach(function(n){ conta(n, +n.dataset.c, function(x){ return nf0.format(x); }, 1600); });
-   },
-   'Our case is the 45-employee manufacturing SME we saw in class, with one addition that is very common in small firms: shifts change often and at the last minute. On one side there is management, which uses this flexibility to meet delivery dates. On the other side there are workers caring for young children or elderly parents. For them, a shift moved with one day\'s notice means not knowing who will pick the kids up from daycare. In between are the shift supervisors, who set the schedule every week. In a company of 45 people, many critical tasks are covered by only one or two workers. If one of them leaves, the local labour market rarely offers someone with the same skills. And this is not a rare case: in 2025, almost half of the resignations of parents validated in Italy came from firms with fewer than 50 employees, and more than 10,000 came from manufacturing.');
+   });
 
 /* 3 · mechanism */
 S_('<div class="card"><div class="kick rv">3 · The mechanism</div><h2 class="rv d1">Rigid schedules push carers out, and the cost comes back to the firm</h2>' +
@@ -389,8 +385,7 @@ S_('<div class="card"><div class="kick rv">3 · The mechanism</div><h2 class="rv
    '<div class="fb" data-vt="3"><div class="fk">Step 3</div><b>Fewer hours or exit</b><span>The child penalty, often against their will.</span></div><div class="fa">→</div>' +
    '<div class="fb hot" data-vt="4"><div class="fk">Step 4</div><b>Cost back to the <span>firm</span></b><span>Lost skills, absences, training whoever comes next.</span></div></div>' +
    '<div class="arrows rv d3" style="margin-top:16px"><div class="box"><h3>The worker</h3><p>Someone with care duties cannot commute an hour to another job: few outside options.</p></div><div class="box"><h3>The firm</h3><p>A thin local labour market: few candidates with the same skills to choose from.</p></div></div>' +
-   '<div class="src">Goldin (2014), A Grand Gender Convergence; Goldin (2021), Career and Family.</div></div>', null,
-   'The theory we saw in class explains why this happens. Claudia Goldin calls it greedy work: jobs that pay off disproportionately for people who are always available. A shift that changes at the last minute is exactly that. People with care responsibilities, in Italy mostly mothers, cannot offer that kind of availability. So they cut their hours, often against their will, or they leave. This is the child penalty. The local labour market adds the second piece. Someone with care duties cannot commute an hour to another job, so they have few outside options. But the firm, too, has few candidates with the same skills to choose from. The cost of a rigid schedule does not stay with the worker: it comes back to the firm as lost skills, absences, and time spent training whoever comes next.');
+   '<div class="src">Goldin (2014), A Grand Gender Convergence; Goldin (2021), Career and Family.</div></div>', null);
 
 /* 4 · evidence */
 S_('<div class="card"><div class="kick rv">4 · The Italian evidence</div><h2 class="rv d1">Italian data confirm each step of the chain</h2>' +
@@ -420,8 +415,7 @@ S_('<div class="card"><div class="kick rv">4 · The Italian evidence</div><h2 cl
      });
      svgIn(el, W, H, s, 'Comparisons from Italian data');
      document.querySelectorAll('.slide.on [data-c]').forEach(function(n){ conta(n, +n.dataset.c, function(x){ return nf0.format(x); }, 1600); });
-   },
-   'Italian data confirm each step of this chain. The first is about who leaves. In 2025, the National Labour Inspectorate validated almost 60,000 resignations of parents, two thirds of them by mothers, more than 40,000. Among the reasons given, 38% concern the difficulty of combining work with childcare, and 28% concern problems with the job itself. The second is about the role of flexibility. Biasi and De Paola follow more than 330,000 mothers using social security data. In the year of the first birth, almost 17% leave their job in the private sector, compared with 2 to 5% in the public sector. Among the reasons for the gap, the authors point precisely to more predictable working hours. The third is about those who stay. According to the Bank of Italy, more than half of Italian women working part-time would like a full-time job, against less than one in five in the EU. These are people and skills that firms lose, or use only halfway. So how much does all this cost an SME like ours? To find out, I\'ll hand over to [name], who turns this mechanism into a risk within the ERM framework.');
+   });
 
 /* 5 · hidden cost */
 S_('<div class="card"><div class="kick rv">5 · Quantifying the hidden cost</div><h2 class="rv d1">Losing skilled technicians costs €52,000 a year</h2>' +
@@ -452,8 +446,7 @@ S_('<div class="card"><div class="kick rv">5 · Quantifying the hidden cost</div
      s += '<g' + AN('popc', .5, 3.5) + '><circle class="glow" cx="' + X(80) + '" cy="' + y2 + '" r="11" fill="var(--acc)"/></g>' + T(X(80), y2 + 34, 'Technicians 80% · €28,000', 'vl', 'text-anchor="middle"' + AN('fadeu', .4, 3.6));
      s += T((X(21) + X(80)) / 2, y2 - 14, '× 3.8', 'vl', 'text-anchor="middle"' + AN('fadeu', .4, 3.7, 'fill:var(--acc)'));
      svgIn(el, W, H, s, 'Yearly loss within EBITDA and replacement cost comparison');
-   },
-   'Thank you Alberto. Alberto showed how unpredictable shifts push skilled workers out of the firm. Now, let\'s put numbers on this mechanism for our 45-employee manufacturing SME, assuming 6 million euros in revenue, 600,000 euros in EBITDA, and 12 critical technical roles. Why does this matter financially? As Telebit\'s CFO highlighted in our practitioner session, social risks in the workforce become outside-in financial risks when they disrupt operations. And as Vitis Capital reminded us, in small manufacturers, critical know-how is often concentrated in just one or two technicians. In the HR literature, Boushey and Glynn estimate a median replacement cost of 21% of annual salary across all occupations, but for specialized manufacturing technicians, recruiting, four to six months of learning curve, scrap, and overtime push that cost to around 80% of gross salary, or 28,000 euros per exit. Losing just 1.5 technicians a year on average, plus covering unplanned absences, costs our SME 52,000 euros per year, nearly 9% of its entire EBITDA.');
+   });
 
 /* 6 · ERM */
 S_('<div class="card"><div class="kick rv">6 · ERM assessment: gross vs residual risk</div><h2 class="rv d1">Two controls bring the risk from 16 to 4</h2>' +
@@ -476,8 +469,7 @@ S_('<div class="card"><div class="kick rv">6 · ERM assessment: gross vs residua
      s += '<g id="ermRes" style="transform:translate(' + (g[0] - r[0]) + 'px,' + (g[1] - r[1]) + 'px);transition:transform 1.4s cubic-bezier(.7,0,.2,1) .6s"><circle class="glow" cx="' + r[0] + '" cy="' + r[1] + '" r="' + rad + '" fill="var(--pos)"/><text x="' + r[0] + '" y="' + (r[1] + 6) + '" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:18px">4</text></g>';
      svgIn(el, W, H, s, 'Risk matrix: gross risk 16 moves to residual risk 4');
      requestAnimationFrame(function(){ requestAnimationFrame(function(){ var n = document.getElementById('ermRes'); if (n) n.style.transform = 'none'; }); });
-   },
-   'To evaluate this rigorously, we integrated this risk, loss of key skills due to work-life imbalance under ESRS S1, into the Enterprise Risk Management framework we studied in class, calibrating the impact scale to our SME\'s EBITDA. In the status quo, the event occurs more than three times a year, so Probability is 4, High. The 52,000-euro loss represents 8.7% of EBITDA, which falls in the 7.5% to 10% bracket, so Impact is also 4, High. That gives an inherent risk score of 16, right in the red zone above the firm\'s Risk Tolerance. How do we bring it down? We act on two control dimensions from the ERM model. First, Processes, which carries a 30% weight: we introduce four-week advance shift schedules and a transparent shift-swapping system. This is a preventive control that directly reduces the probability of work-care conflicts. Second, People, weighted at 20%: we run structured cross-training during paid working hours so at least two operators can cover every critical machine. This is a corrective control that cushions the operational impact when someone is absent. Upgrading both controls to \'High\' raises our weighted control score from 0.22 to 0.65, activating a 50% Reduction Factor. Both Probability and Impact drop from 4 to 2, moving our residual risk score from 16 down to 4, well inside the firm\'s Risk Appetite.');
+   });
 
 /* 7 · cost-benefit */
 var RAL = 35000, EXITS = 1.5, ABS = 10000, BCOST = 0.08 * 47000 * 12, PCT = 80;
@@ -511,8 +503,7 @@ S_('<div class="card"><div class="kick rv">7 · Cost-benefit and break-even</div
    function(){
      document.querySelectorAll('#segPct button').forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.p === PCT ? 'true' : 'false'); b.onclick = function(ev){ ev.stopPropagation(); PCT = +b.dataset.p; document.querySelectorAll('#segPct button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawCba(); }; });
      drawCba();
-   },
-   'Finally, does the investment pay off compared to alternatives? We tested three options over a one-year horizon. Option A is the status quo: zero upfront cost, 52,000 euros in annual losses. Option B is a pure wage increase, raising pay by 8% for our 12 technicians without changing shift rules. This adds over 45,000 euros in permanent payroll costs, but as Goldin\'s framework explains, higher hourly pay does not solve an acute scheduling constraint for carers. Turnover falls only slightly, and net EBITDA worsens by 32,000 euros. Option C combines predictable schedules and cross-training. It requires 22,000 euros in Year 1, mostly paid training hours, and 8,000 euros per year in steady state. By cutting turnover and absence costs by two-thirds, it generates a net EBITDA gain of 13,000 euros already in Year 1, and 27,000 euros per year from Year 2 onward. Notice that this is a conservative estimate: we did not even include potential productivity gains, such as the 5% labour productivity increase documented by Williams and colleagues in their retail scheduling experiment. Most importantly, our sensitivity check shows that the Year 1 investment breaks even by preventing just 0.79 technical exits per year, meaning retaining one skilled worker every 15 months is enough to pay for the entire program. With these thresholds in mind, I\'ll hand over to Chiara to challenge our assumptions, define external validity, and set up the operational KPIs.');
+   });
 
 /* 8 · objections */
 S_('<div class="card"><div class="kick rv">8 · Challenging the thesis</div><h2 class="rv d1">Four objections, four answers</h2>' +
@@ -545,8 +536,7 @@ S_('<div class="card"><div class="kick rv">10 · Conclusion</div><h2 class="rv d
    '<div class="pl" data-vt="b" style="--pc:var(--c3)"><div class="pn">OPTION B</div><h3>Raise wages 8%</h3><div class="pb"><b>−€32k</b><span>net EBITDA a year</span></div><p>Costs more than it saves and leaves the real problem: a carer cannot plan around a shift that changes the day before.</p></div>' +
    '<div class="pl" data-vt="c" style="--pc:var(--acc)"><div class="pn">OPTION C</div><h3>Predictable shifts + cross-training</h3><div class="pb"><b>+€13k</b><span>in year 1, then +€27k a year</span></div><p>€22,000 then €8,000 a year. Fewer than one technical exit prevented a year is enough to break even.</p></div></div>' +
    '<div class="chips rv d3" style="margin-top:14px"><span><b>KPI 1</b> · fewer last-minute shift changes per employee</span><span><b>KPI 2</b> · more critical tasks covered by at least two trained workers</span><span><b>KPI 3</b> · better retention of critical technicians</span></div>' +
-   '<p class="lead rv d4" style="margin-top:14px;margin-bottom:0">It depends on the firm, but for the right firm it is simply a good decision. Thank you, we welcome your questions.</p></div>', null,
-   'Let\'s go back to the question we started with: if the law no longer forces a small company to act, why should it? Our answer is: it depends on the firm, but for the right firm it is simply a good decision. We compared three options. Doing nothing costs 52,000 euros a year, almost 9% of EBITDA. Raising wages by 8% costs more than it saves, and leaves the real problem untouched: a carer cannot plan her life around a shift that changes the day before. Predictable schedules and cross-training cost 22,000 euros in the first year and 8,000 after that. In our base case they pay back from the first year, and preventing fewer than one technical exit per year is enough to break even. How would we know it works? Three signals: fewer last-minute shift changes per employee, more critical tasks covered by at least two trained workers, and better retention of critical technicians. Omnibus I removed the obligation to report. It did not remove the cost of losing skilled people. For a firm like ours, managing that cost is a business choice. Thank you, we welcome your questions.');
+   '<p class="lead rv d4" style="margin-top:14px;margin-bottom:0">It depends on the firm, but for the right firm it is simply a good decision. Thank you, we welcome your questions.</p></div>', null);
 
 /* 11 · references */
 S_('<div class="card"><div class="kick rv">11 · References</div><h2 class="rv d1">References</h2>' +
@@ -563,7 +553,7 @@ S_('<div class="card"><div class="kick rv">11 · References</div><h2 class="rv d
    '<p>Practitioner sessions: Telebit (25 November 2026) and Vitis Capital (2 December 2026).</p></div></div>', null);
 
 /* ====================== NAVIGATION ====================== */
-var track = document.getElementById('track'), dots = document.getElementById('dots'), bar = document.getElementById('bar'), nts = document.getElementById('nts'), cur = -1;
+var track = document.getElementById('track'), dots = document.getElementById('dots'), bar = document.getElementById('bar'), cur = -1;
 slides.forEach(function(s, i){
   var d = document.createElement('section'); d.className = 'slide'; d.innerHTML = s.html; d.setAttribute('aria-roledescription', 'slide'); d.setAttribute('aria-label', (i + 1) + ' of ' + slides.length); track.appendChild(d); s.node = d;
   var b = document.createElement('button'); b.setAttribute('aria-label', 'Go to slide ' + (i + 1)); b.addEventListener('click', function(ev){ ev.stopPropagation(); go(i); }); dots.appendChild(b);
@@ -578,7 +568,6 @@ function go(i){
   document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === slides.length - 1;
   document.getElementById('cnt').textContent = (i + 1) + ' / ' + slides.length;
   bar.style.width = ((i + 1) / slides.length * 100) + '%';
-  nts.textContent = slides[i].notes || 'No script for this slide.';
   var s = slides[i];
   if (prev >= 0 && morph(slides[prev].node, s.node, i)) {}
   else {
@@ -615,15 +604,12 @@ document.querySelector('.stage').addEventListener('click', function(ev){
   if (ev.target.closest('button,a,input')) return;
   if (ev.clientX < window.innerWidth * .15) go(cur - 1); else go(cur + 1);
 });
-function toggleNotes(){ var on = document.body.classList.toggle('shownts'); document.getElementById('ntsBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); }
-document.getElementById('ntsBtn').addEventListener('click', function(ev){ ev.stopPropagation(); toggleNotes(); });
 document.addEventListener('keydown', function(ev){
   if (ev.target && ev.target.tagName === 'INPUT') return;
   if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); go(cur + 1); }
   else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp' || ev.key === 'Backspace'){ ev.preventDefault(); go(cur - 1); }
   else if (ev.key === 'Home') go(0); else if (ev.key === 'End') go(slides.length - 1);
   else if (ev.key === 'f' || ev.key === 'F') document.getElementById('fs').click();
-  else if (ev.key === 'n' || ev.key === 'N') toggleNotes();
 });
 var tx0 = null; document.addEventListener('touchstart', function(e){ tx0 = e.touches[0].clientX; }, {passive: true});
 document.addEventListener('touchend', function(e){ if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 50){ if (dx < 0) go(cur + 1); else go(cur - 1); } tx0 = null; });
