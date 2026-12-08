@@ -277,6 +277,9 @@ html.mattina .impc{background:rgba(255,250,243,.96)}html.sera .impc{background:r
 .sum b{font-size:clamp(18px,2.6vh,24px);color:var(--pc);white-space:nowrap}
 .slide.morphed .fb,.slide.morphed .pl{animation:none}
 .slide.nofx .card{transition:none!important}
+.slide:not(.on) .fb,.slide:not(.on) .pl,.slide:not(.on) .fa{opacity:0;animation:none}
+.fa{transition:opacity .4s ease}
+.slide.on .fa{transition-delay:.9s}
 .card::before,.slide.on .card::before{display:none;animation:none}
 .cover h1{font-size:clamp(36px,6.6vh,76px);max-width:18ch}
 .qp h3{font-size:clamp(15px,2.1vh,18px);line-height:1.3}
