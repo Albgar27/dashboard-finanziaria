@@ -276,6 +276,7 @@ html.mattina .impc{background:rgba(255,250,243,.96)}html.sera .impc{background:r
 .sum i{font-style:normal;font-size:13px;color:var(--ink3)}
 .sum b{font-size:clamp(18px,2.6vh,24px);color:var(--pc);white-space:nowrap}
 .slide.morphed .fb,.slide.morphed .pl{animation:none}
+.slide.nofx .card{transition:none!important}
 .card::before,.slide.on .card::before{display:none;animation:none}
 .cover h1{font-size:clamp(36px,6.6vh,76px);max-width:18ch}
 .qp h3{font-size:clamp(15px,2.1vh,18px);line-height:1.3}
@@ -563,7 +564,7 @@ function go(i){
   if (i === cur) return;
   var prev = cur; cur = i;
   document.documentElement.style.setProperty('--px', (-i * 1.6) + '%');
-  slides.forEach(function(s, k){ if (k !== i) s.node.classList.remove('on'); });
+  slides.forEach(function(s, k){ if (k !== i) s.node.classList.remove('on', 'morphed'); });
   dots.querySelectorAll('button').forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
   document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === slides.length - 1;
   document.getElementById('cnt').textContent = (i + 1) + ' / ' + slides.length;
@@ -577,24 +578,46 @@ function go(i){
   try { history.replaceState(null, '', '#s=' + (i + 1)); } catch(e){}
   if (i > 0) document.getElementById('hint').style.opacity = 0;
 }
-/* adjacent slides that share [data-vt] pieces morph into each other instead of sliding */
+/* adjacent slides that share [data-vt] pieces: the pieces fly from one layout to the other (FLIP), the rest fades */
 function morph(oldN, newN, i){
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  var olds = oldN.querySelectorAll('[data-vt]'), news = newN.querySelectorAll('[data-vt]');
-  if (!olds.length || !news.length) return false;
-  var have = {}; olds.forEach(function(e){ have[e.dataset.vt] = 1; });
-  var shared = false; news.forEach(function(e){ if (have[e.dataset.vt]) shared = true; });
-  if (!shared) return false;
-  olds.forEach(function(e){ e.style.viewTransitionName = 'vt-' + e.dataset.vt; });
-  track.style.transition = 'none';
-  var vt = document.startViewTransition(function(){
-    olds.forEach(function(e){ e.style.viewTransitionName = ''; });
-    news.forEach(function(e){ e.style.viewTransitionName = 'vt-' + e.dataset.vt; });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return false;
+  var byKey = {}; oldN.querySelectorAll('[data-vt]').forEach(function(e){ byKey[e.dataset.vt] = e; });
+  var pairs = []; newN.querySelectorAll('[data-vt]').forEach(function(e){ if (byKey[e.dataset.vt]) pairs.push({o: byKey[e.dataset.vt], n: e}); });
+  if (!pairs.length) return false;
+  var oc = oldN.querySelector('.card'), fades = [];
+  (function walk(node){ Array.prototype.forEach.call(node.children, function(c){ if (c.matches('[data-vt]')) return; if (c.querySelector('[data-vt]')) walk(c); else fades.push(c); }); })(oc);
+  var fa = fades.map(function(el){ return el.animate([{opacity: getComputedStyle(el).opacity}, {opacity: 0}], {duration: 260, easing: 'ease-out', fill: 'forwards'}); });
+  setTimeout(function(){
+    if (cur !== i) { fa.forEach(function(a){ a.cancel(); }); return; }
+    var R0 = pairs.map(function(p){ return p.o.getBoundingClientRect(); });
+    var layer = document.createElement('div'); layer.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none';
+    function box(el, r){ var w = document.createElement('div'); w.className = el.parentElement.className; w.style.cssText = 'position:fixed;display:block;margin:0;padding:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      var c = el.cloneNode(true); c.removeAttribute('data-vt'); c.style.cssText = 'width:100%;height:100%;margin:0;box-sizing:border-box;animation:none;overflow:hidden'; w.appendChild(c); layer.appendChild(w); return w; }
+    var A = pairs.map(function(p, k){ return box(p.o, R0[k]); }), B = pairs.map(function(p, k){ return box(p.n, R0[k]); });
+    document.body.appendChild(layer);
+    pairs.forEach(function(p){ p.o.style.visibility = 'hidden'; p.n.style.visibility = 'hidden'; });
+    /* swap slides underneath, without the sliding animation */
+    track.style.transition = 'none';
+    newN.classList.add('on', 'nofx', 'morphed'); oldN.classList.remove('on');
     track.style.transform = 'translateX(' + (-100 * i) + '%)';
-    oldN.classList.remove('on'); newN.classList.add('on', 'morphed');
+    void track.offsetWidth;
+    var R1 = pairs.map(function(p){ return p.n.getBoundingClientRect(); });
     var s = slides[i]; if (s.enter) s.enter();
-  });
-  vt.finished.finally(function(){ news.forEach(function(e){ e.style.viewTransitionName = ''; }); track.style.transition = ''; setTimeout(function(){ newN.classList.remove('morphed'); }, 50); });
+    var D = 760, ez = 'cubic-bezier(.65,0,.25,1)';
+    function geo(r){ return {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}; }
+    pairs.forEach(function(p, k){
+      var g0 = geo(R0[k]), g1 = geo(R1[k]), d = k * 45;
+      A[k].animate([g0, g1], {duration: D, delay: d, easing: ez, fill: 'both'});
+      B[k].animate([g0, g1], {duration: D, delay: d, easing: ez, fill: 'both'});
+      A[k].firstChild.animate([{opacity: 1}, {opacity: 0, offset: .45}, {opacity: 0}], {duration: D, delay: d, fill: 'both'});
+      B[k].firstChild.animate([{opacity: 0}, {opacity: 0, offset: .35}, {opacity: 1}], {duration: D, delay: d, fill: 'both'});
+    });
+    setTimeout(function(){
+      pairs.forEach(function(p){ p.n.style.visibility = ''; p.o.style.visibility = ''; });
+      layer.remove(); fa.forEach(function(a){ a.cancel(); });
+      track.style.transition = ''; newN.classList.remove('nofx');
+    }, D + pairs.length * 45 + 40);
+  }, 260);
   return true;
 }
 function redraw(){ var s = slides[cur]; if (s && s.enter) s.enter(); }
