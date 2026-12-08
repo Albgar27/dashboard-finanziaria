@@ -567,7 +567,7 @@ function go(i){
   if (i === cur) return;
   var prev = cur; cur = i;
   document.documentElement.style.setProperty('--px', (-i * 1.6) + '%');
-  slides.forEach(function(s, k){ if (k !== i) s.node.classList.remove('on', 'morphed'); });
+  slides.forEach(function(s, k){ if (k !== i && k !== prev) s.node.classList.remove('on', 'morphed'); });
   dots.querySelectorAll('button').forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
   document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === slides.length - 1;
   document.getElementById('cnt').textContent = (i + 1) + ' / ' + slides.length;
@@ -575,6 +575,7 @@ function go(i){
   var s = slides[i];
   if (prev >= 0 && morph(slides[prev].node, s.node, i)) {}
   else {
+    if (prev >= 0) slides[prev].node.classList.remove('on', 'morphed');
     track.style.transform = 'translateX(' + (-100 * i) + '%)';
     setTimeout(function(){ if (cur !== i) return; s.node.classList.add('on'); if (s.enter) s.enter(); }, prev < 0 ? 50 : 560);
   }
@@ -591,7 +592,7 @@ function morph(oldN, newN, i){
   (function walk(node){ Array.prototype.forEach.call(node.children, function(c){ if (c.matches('[data-vt]')) return; if (c.querySelector('[data-vt]')) walk(c); else fades.push(c); }); })(oc);
   var fa = fades.map(function(el){ return el.animate([{opacity: getComputedStyle(el).opacity}, {opacity: 0}], {duration: 260, easing: 'ease-out', fill: 'forwards'}); });
   setTimeout(function(){
-    if (cur !== i) { fa.forEach(function(a){ a.cancel(); }); return; }
+    if (cur !== i) { fa.forEach(function(a){ a.cancel(); }); if (slides[cur].node !== oldN) oldN.classList.remove('on', 'morphed'); return; }
     var R0 = pairs.map(function(p){ return p.o.getBoundingClientRect(); });
     var layer = document.createElement('div'); layer.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none';
     function box(el, r){ var w = document.createElement('div'); w.className = el.parentElement.className; w.style.cssText = 'position:fixed;display:block;margin:0;padding:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
@@ -601,7 +602,7 @@ function morph(oldN, newN, i){
     pairs.forEach(function(p){ p.o.style.visibility = 'hidden'; p.n.style.visibility = 'hidden'; });
     /* swap slides underneath, without the sliding animation */
     track.style.transition = 'none';
-    newN.classList.add('on', 'nofx', 'morphed'); oldN.classList.remove('on');
+    newN.classList.add('on', 'nofx', 'morphed'); oldN.classList.remove('on', 'morphed');
     track.style.transform = 'translateX(' + (-100 * i) + '%)';
     void track.offsetWidth;
     var R1 = pairs.map(function(p){ return p.n.getBoundingClientRect(); });
