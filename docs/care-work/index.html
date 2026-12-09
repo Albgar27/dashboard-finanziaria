@@ -277,6 +277,9 @@ html.mattina .impc{background:rgba(255,250,243,.96)}html.sera .impc{background:r
 .sum b{font-size:clamp(18px,2.6vh,24px);color:var(--pc);white-space:nowrap}
 .slide.morphed .fb,.slide.morphed .pl{animation:none}
 .slide.nofx .card{transition:none!important}
+.spk{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;margin-top:clamp(18px,4vh,40px);padding-top:16px;border-top:1px solid var(--line)}
+.spk span{width:100%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.spk b{font-size:clamp(18px,2.6vh,24px);font-weight:700;color:var(--ink)}
 .slide:not(.on) .fb,.slide:not(.on) .pl,.slide:not(.on) .fa{opacity:0;animation:none}
 .fa{transition:opacity .4s ease}
 .slide.on .fa{transition-delay:.9s}
@@ -321,12 +324,20 @@ function size(el){ return {w: Math.max(260, el.clientWidth), h: Math.max(200, el
 var slides = [];
 function S_(html, onEnter, notes){ slides.push({html: html, enter: onEnter, notes: notes || ''}); }
 
+/* title */
+S_('<div class="card cover"><div class="aur"><i></i><i></i><i></i></div>' +
+   '<div class="kick rv">Economics of Innovation and Development · Group project</div>' +
+   '<h1 class="rv d1">Care work as a financial risk for a manufacturing SME</h1>' +
+   '<p class="lead rv d2">Why a small firm should act after Omnibus I, even when no law requires it</p>' +
+   '<div class="spk rv d3"><span>Presented by</span><b>Alberto Garau</b><b>Alessandro Gabellone</b><b>Chiara Biasiutti</b></div>' +
+   '<div class="start rv d4">Click anywhere or press <b>→</b> to start</div></div>', null);
+
 /* 0 · cover */
 S_('<div class="card cover"><div class="aur"><i></i><i></i><i></i></div><div class="cnum"><b id="covN">0</b><span>€ a year at stake</span></div><div class="kick rv">Economics of Innovation and Development · Group project</div>' +
    '<h1 class="rv d1">If the law no longer forces a small firm, why should it act?</h1>' +
    '<p class="lead rv d2">Care work as a financially material risk for a 45-employee manufacturing SME, after Omnibus I.</p>' +
    '<div class="tags rv d3"><span>Omnibus I</span><span>Greedy work</span><span>Italian evidence</span><span>ERM</span><span>Cost-benefit</span></div>' +
-   '<div class="start rv d4">Click anywhere or press <b>→</b> to start</div></div>',
+   '</div>',
    function(){ var n = document.getElementById('covN'); if (n) setTimeout(function(){ conta(n, 52000, function(v){ return nf0.format(v); }, 2400); }, 400); });
 
 /* 1 · the question */
