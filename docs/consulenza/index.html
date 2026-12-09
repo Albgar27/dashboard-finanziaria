@@ -4028,7 +4028,14 @@ window.__salSpiega = function(v){
     var righeDi = function(id){ var t = r.querySelector(&#x27;#&#x27; + id); if(!t) return []; var out = []; Array.prototype.forEach.call(t.rows, function(tr){ var c = Array.prototype.map.call(tr.cells, function(td){ return td.textContent.trim(); }); if(c.length) out.push([c[0], c.slice(1).filter(Boolean).join(&#x27; · &#x27;)]); }); return out; };
     var desc = {}; $$(&#x27;.card&#x27;, r).forEach(function(c){ var tg = c.querySelector(&#x27;.tag&#x27;), h = c.querySelector(&#x27;h3&#x27;), pp = c.querySelector(&#x27;p&#x27;), mm = tg &amp;&amp; /Soluzione (\d)/.exec(tg.textContent); if(mm &amp;&amp; h &amp;&amp; pp) desc[&#x27;s&#x27; + mm[1]] = [h.textContent.trim(), pp.textContent.trim()]; });
     var pkgN = ((r.querySelector(&#x27;#smPkgPrint&#x27;) || {}).textContent || &#x27;&#x27;).trim();
-    var SOLS = [[&#x27;s1&#x27;, &#x27;smT1&#x27;, 2], [&#x27;s2&#x27;, &#x27;smT2&#x27;, 3], [&#x27;s3&#x27;, &#x27;&#x27;, 4], [&#x27;s4&#x27;, &#x27;smT4&#x27;, 4], [&#x27;s5&#x27;, &#x27;smT5&#x27;, 5]];
+    /* soluzioni da spiegare: scelte nella finestra del prospetto (tutte se non indicato) */
+    var SEL = window.__smSpiegaSel, NOMIS = {s1: &#x27;Lesioni per tutte le cause&#x27;, s2: &#x27;Interventi chirurgici&#x27;, s3: &#x27;Minori&#x27;, s4: &#x27;Diarie&#x27;, s5: &#x27;Grandi cure&#x27;};
+    var SOLS = [[&#x27;s1&#x27;, &#x27;smT1&#x27;], [&#x27;s2&#x27;, &#x27;smT2&#x27;], [&#x27;s3&#x27;, &#x27;&#x27;], [&#x27;s4&#x27;, &#x27;smT4&#x27;], [&#x27;s5&#x27;, &#x27;smT5&#x27;]].filter(function(x){ return !SEL || SEL[x[0]]; });
+    var PES = {s1: 1, s2: 1, s5: 1}, haPes = SOLS.some(function(x){ return PES[x[0]]; }), pg = 2, legg = false;
+    SOLS.forEach(function(x){ if(!haPes){ x[2] = 1; return; } if(PES[x[0]]){ x[2] = pg++; legg = false; } else { x[2] = legg ? pg - 1 : pg++; legg = true; } });
+    if(SOLS.length &lt; 5){
+      o.sezioni = o.sezioni.map(function(z){ if(!/cinque moduli/i.test(z.t)) return z;
+        return {t: &#x27;Un piano a moduli&#x27;, p: z.p, parti: z.parti.map(function(pp){ return pp[0] === &#x27;punti&#x27; ? [&#x27;punti&#x27;, pp[1].filter(function(it){ var lab = String(it[0]).replace(/\.$/, &#x27;&#x27;); return !Object.keys(NOMIS).some(function(k){ return NOMIS[k] === lab; }); })] : pp; })}; }); }
     var nuove = SOLS.map(function(x, i){ var k = x[0], d = desc[k] || [&#x27;&#x27;, &#x27;&#x27;]; var parti = [[&#x27;testo&#x27;, d[1]]];
       if(x[1]){ var rr = righeDi(x[1]); if(rr.length) parti.push([&#x27;tab&#x27;, rr]); }
       if(window.tipiSm &amp;&amp; /s[125]/.test(k)){ try{ parti.push([&#x27;html&#x27;, window.tipiSm(k)]); }catch(e){} }
@@ -13351,7 +13358,11 @@ function bloccoVarianti(v){
   return '<div class="var-b">' + (l.length ? '<ul class="var-l">' + l.map(function(x, i){ return '<li><b>' + lettera(i) + '</b><span>' + esc(x.sum) + '</span><button type="button" data-togli-var="' + v + ':' + i + '" aria-label="Togli">×</button></li>'; }).join('') + '<li class="ora"><b>' + lettera(l.length) + '</b><span>quella che stai modificando qui sopra</span></li></ul><p class="var-n">Nel prospetto le proposte sono affiancate in una tabella di confronto e il prodotto è spiegato una volta sola.</p>' : '') +
     '<button type="button" class="var-add" data-fissa="' + v + '">+ Aggiungi questa al confronto e preparane un\'altra di ' + esc(nome(v)) + '</button></div>';
 }
+/* Semplice, «Solo spiegazione»: quali soluzioni spiegare */
+var SM_SEL = null;
+function smSel(){ if(!SM_SEL) SM_SEL = {s1: 1, s2: 1, s3: 1, s4: 1, s5: 1}; try{ fSal.contentWindow.__smSpiegaSel = formatoScelto === 'spiega' ? SM_SEL : null; }catch(e){} return SM_SEL; }
 function disegnaDati(){
+  smSel();
   $('#dati').innerHTML = lista.map(function(v){
     var d = docDi(v), campi = campiDi(v), x = info(v);
     var corpo = campi.map(function(c, i){
@@ -13373,6 +13384,7 @@ function disegnaDati(){
       if(formatoScelto === 'spiega') corpo = '';
     }
     if(v === 'semplice'){ var vs = verificaSemplice(); if(vs.serve) corpo += '<div class="verif-s' + (vs.ok ? ' ok' : '') + '">' + (vs.ok ? '✓ Massimali di oggi verificati sulla polizza.' : '<b>Da verificare prima del prospetto</b><span>Integrazione (' + vs.mancano.join(', ') + '): controlla sulla polizza i massimali di oggi e la fascia d\'età alla decorrenza. Se sono diversi dalla tabella, correggili nella scheda.</span><label><input type="checkbox" data-verifica="1"> Ho verificato: i massimali di oggi sono corretti</label><button type="button" class="vai" data-vai="semplice">Correggi nella scheda →</button>') + '</div>'; }
+    if(v === 'semplice' && formatoScelto === 'spiega'){ var SS = smSel(); corpo += '<div class="cmp"><span>Soluzioni da spiegare</span><div class="sg" data-smsel style="flex-wrap:wrap">' + [['s1', 'Lesioni'], ['s2', 'Interventi chirurgici'], ['s3', 'Minori'], ['s4', 'Diarie'], ['s5', 'Grandi cure']].map(function(x){ return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + !!SS[x[0]] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
     if(area(v) !== 'prev' && (formatoScelto !== 'spiega' || area(v) === 'sal')) corpo += bloccoVarianti(v);
     if(!corpo) corpo = '<p class="nodati">' + (formatoScelto === 'spiega' ? 'Nella spiegazione non servono dati: il contenuto è lo stesso per tutti i clienti.' : 'Nessun dato da inserire: i contenuti sono gli stessi per tutti i clienti.') + '</p>';
     var aperta = aperte[v] != null ? aperte[v] : lista.length <= 2;
@@ -13421,6 +13433,8 @@ $('#dati').addEventListener('input', function(e){
 });
 $('#dati').addEventListener('change', function(e){ if(e.target.matches('[data-verifica]') && e.target.checked){ try{ fSal.contentWindow.__smVerificaTutte(); }catch(x){} $('#stato3').textContent = ''; disegnaDati(); aggiornaAnteprima(); } });
 $('#dati').addEventListener('click', function(e){
+  var smb = e.target.closest('[data-smsel] button');
+  if(smb){ var kk = smb.getAttribute('data-k'), S = smSel(); if(S[kk]){ if(Object.keys(S).length > 1) delete S[kk]; } else S[kk] = 1; smSel(); disegnaDati(); aggiornaAnteprima(); return; }
   var pt = e.target.closest('[data-pip-tfr] button');
   if(pt && window.__pip){ window.__pip.set('tfr', pt.getAttribute('data-t') === '1'); disegnaDati(); aggiornaAnteprima(); return; }
   var fv = e.target.closest('[data-fissa]');
