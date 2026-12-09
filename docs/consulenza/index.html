@@ -4023,6 +4023,19 @@ window.__salSpiega = function(v){
   var dets = $$(&#x27;details&#x27;, r), aperti = dets.map(function(d){ return d.open; });
   var o = {v: v, nome: NOMI[v][0], tag: NOMI[v][1], sezioni: __spiegaDi(r)};
   dets.forEach(function(d, i){ d.open = aperti[i]; });
+  /* Semplice: ogni soluzione spiegata a sé, con i suoi importi e che cosa indennizza */
+  if(v === &#x27;semplice&#x27;){
+    var righeDi = function(id){ var t = r.querySelector(&#x27;#&#x27; + id); if(!t) return []; var out = []; Array.prototype.forEach.call(t.rows, function(tr){ var c = Array.prototype.map.call(tr.cells, function(td){ return td.textContent.trim(); }); if(c.length) out.push([c[0], c.slice(1).filter(Boolean).join(&#x27; · &#x27;)]); }); return out; };
+    var desc = {}; $$(&#x27;.card&#x27;, r).forEach(function(c){ var tg = c.querySelector(&#x27;.tag&#x27;), h = c.querySelector(&#x27;h3&#x27;), pp = c.querySelector(&#x27;p&#x27;), mm = tg &amp;&amp; /Soluzione (\d)/.exec(tg.textContent); if(mm &amp;&amp; h &amp;&amp; pp) desc[&#x27;s&#x27; + mm[1]] = [h.textContent.trim(), pp.textContent.trim()]; });
+    var pkgN = ((r.querySelector(&#x27;#smPkgPrint&#x27;) || {}).textContent || &#x27;&#x27;).trim();
+    var SOLS = [[&#x27;s1&#x27;, &#x27;smT1&#x27;, 2], [&#x27;s2&#x27;, &#x27;smT2&#x27;, 3], [&#x27;s3&#x27;, &#x27;&#x27;, 4], [&#x27;s4&#x27;, &#x27;smT4&#x27;, 4], [&#x27;s5&#x27;, &#x27;smT5&#x27;, 5]];
+    var nuove = SOLS.map(function(x, i){ var k = x[0], d = desc[k] || [&#x27;&#x27;, &#x27;&#x27;]; var parti = [[&#x27;testo&#x27;, d[1]]];
+      if(x[1]){ var rr = righeDi(x[1]); if(rr.length) parti.push([&#x27;tab&#x27;, rr]); }
+      if(window.tipiSm &amp;&amp; /s[125]/.test(k)){ try{ parti.push([&#x27;html&#x27;, window.tipiSm(k)]); }catch(e){} }
+      if(i === 0) parti.push([&#x27;nota&#x27;, (pkgN ? pkgN + &#x27; &#x27; : &#x27;&#x27;) + &#x27;Gli importi sono i valori massimi annui per persona, per sinistro e per anno assicurativo.&#x27;]);
+      return {t: &#x27;Soluzione &#x27; + k.slice(1) + &#x27; · &#x27; + d[0], p: x[2], parti: parti}; });
+    o.sezioni = o.sezioni.filter(function(z){ return !/importi per pacchetto/i.test(z.t); }).concat(nuove);
+  }
   /* la versione scelta nella scheda: si spiega solo quella (nome nel titolo, che cosa comprende, niente confronti con le altre) */
   var VERS = {
     persempre: {sel: &#x27;#psVer&#x27;, ord: [&#x27;base&#x27;, &#x27;light&#x27;, &#x27;full&#x27;], nomi: {base: &#x27;Base&#x27;, light: &#x27;Light&#x27;, full: &#x27;Full&#x27;},
