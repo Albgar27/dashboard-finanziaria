@@ -2809,6 +2809,7 @@ function prem(sol, pkg, f){
 (function(){
   var nome = &#x27;&#x27;;
   var persone = [{tipo:&#x27;P&#x27;, f:1, s1:1, s2:-1, s4:-1, s5:-1, s3:-1, n:&#x27;&#x27;}];
+  window.__smPersone = function(){ return persone; };
   /* integrazione (versioning) di una polizza in corso: per ogni soluzione il pacchetto di oggi (o…) e quello dopo l&#x27;integrazione */
   var integ = {on: false, dec: &#x27;&#x27;};
   function oggiDi(p, k){ var v = p[&#x27;o&#x27; + k]; return v == null ? -1 : v; }
@@ -4034,9 +4035,17 @@ window.__salSpiega = function(v){
     var PES = {s1: 1, s2: 1, s5: 1}, haPes = SOLS.some(function(x){ return PES[x[0]]; }), pg = 2, legg = false;
     SOLS.forEach(function(x){ if(!haPes){ x[2] = 1; return; } if(PES[x[0]]){ x[2] = pg++; legg = false; } else { x[2] = legg ? pg - 1 : pg++; legg = true; } });
     /* premio minimo: quello delle soluzioni spiegate, dalla tariffa */
-    if(SOLS.length &lt; 5 &amp;&amp; typeof PR !== &#x27;undefined&#x27;){
-      var minP = Infinity; SOLS.forEach(function(x){ [].concat.apply([], PR[x[0]].map(function(r){ return [].concat(r); })).forEach(function(n){ if(n &lt; minP) minP = n; }); });
-      if(isFinite(minP)) o.sezioni.forEach(function(z){ if(!/in breve/i.test(z.t)) return; z.parti.forEach(function(pp){ if(pp[0] !== &#x27;cifre&#x27;) return; pp[1] = pp[1].map(function(c){ var lab = c.join(&#x27; &#x27;); if(!/premio mensile minimo/i.test(lab)) return c; return c.map(function(t){ return /€\/mese/.test(t) ? &#x27;da &#x27; + minP + &#x27; €/mese&#x27; : (/premio mensile minimo/i.test(t) ? (SOLS.length === 1 ? &#x27;Premio mensile minimo · &#x27; + NOMIS[SOLS[0][0]] : &#x27;Premio mensile minimo delle soluzioni scelte&#x27;) : t); }); }); }); });
+    if(typeof PR !== &#x27;undefined&#x27;){
+      /* pacchetto più piccolo, alla fascia d&#x27;età delle persone della scheda (i minori solo per la soluzione 3) */
+      var PERS = []; try{ PERS = window.__smPersone() || []; }catch(e){}
+      var adulti = PERS.filter(function(q){ return q.tipo !== &#x27;M&#x27;; }), minori = PERS.some(function(q){ return q.tipo === &#x27;M&#x27;; }), fasce = {};
+      var minP = Infinity;
+      SOLS.forEach(function(x){ var k = x[0];
+        if(k === &#x27;s3&#x27;){ if(minori || !PERS.length){ if(PR.s3[0] &lt; minP) minP = PR.s3[0]; } return; }
+        if(adulti.length) adulti.forEach(function(q){ var v = PR[k][0][q.f]; fasce[q.f] = 1; if(v &lt; minP) minP = v; });
+        else PR[k][0].forEach(function(v){ if(v &lt; minP) minP = v; }); });
+      var fK = Object.keys(fasce), etaTxt = fK.length === 1 &amp;&amp; typeof FASCE !== &#x27;undefined&#x27; ? &#x27; (&#x27; + FASCE[+fK[0]].replace(/\s/g, &#x27;&#x27;) + &#x27; anni)&#x27; : &#x27;&#x27;;
+      if(isFinite(minP)) o.sezioni.forEach(function(z){ if(!/in breve/i.test(z.t)) return; z.parti.forEach(function(pp){ if(pp[0] !== &#x27;cifre&#x27;) return; pp[1] = pp[1].map(function(c){ var lab = c.join(&#x27; &#x27;); if(!/premio mensile minimo/i.test(lab)) return c; return c.map(function(t){ return /€\/mese/.test(t) ? &#x27;da &#x27; + minP + &#x27; €/mese&#x27; : (/premio mensile minimo/i.test(t) ? (SOLS.length === 1 ? &#x27;Premio mensile minimo · &#x27; + NOMIS[SOLS[0][0]] : (SOLS.length === 5 ? &#x27;Premio mensile minimo di una soluzione&#x27; : &#x27;Premio mensile minimo delle soluzioni scelte&#x27;)) + etaTxt : t); }); }); }); });
     }
     if(SOLS.length &lt; 5){
       o.sezioni = o.sezioni.map(function(z){ if(!/cinque moduli/i.test(z.t)) return z;
