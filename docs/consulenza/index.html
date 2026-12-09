@@ -4033,6 +4033,11 @@ window.__salSpiega = function(v){
     var SOLS = [[&#x27;s1&#x27;, &#x27;smT1&#x27;], [&#x27;s2&#x27;, &#x27;smT2&#x27;], [&#x27;s3&#x27;, &#x27;&#x27;], [&#x27;s4&#x27;, &#x27;smT4&#x27;], [&#x27;s5&#x27;, &#x27;smT5&#x27;]].filter(function(x){ return !SEL || SEL[x[0]]; });
     var PES = {s1: 1, s2: 1, s5: 1}, haPes = SOLS.some(function(x){ return PES[x[0]]; }), pg = 2, legg = false;
     SOLS.forEach(function(x){ if(!haPes){ x[2] = 1; return; } if(PES[x[0]]){ x[2] = pg++; legg = false; } else { x[2] = legg ? pg - 1 : pg++; legg = true; } });
+    /* premio minimo: quello delle soluzioni spiegate, dalla tariffa */
+    if(SOLS.length &lt; 5 &amp;&amp; typeof PR !== &#x27;undefined&#x27;){
+      var minP = Infinity; SOLS.forEach(function(x){ [].concat.apply([], PR[x[0]].map(function(r){ return [].concat(r); })).forEach(function(n){ if(n &lt; minP) minP = n; }); });
+      if(isFinite(minP)) o.sezioni.forEach(function(z){ if(!/in breve/i.test(z.t)) return; z.parti.forEach(function(pp){ if(pp[0] !== &#x27;cifre&#x27;) return; pp[1] = pp[1].map(function(c){ var lab = c.join(&#x27; &#x27;); if(!/premio mensile minimo/i.test(lab)) return c; return c.map(function(t){ return /€\/mese/.test(t) ? &#x27;da &#x27; + minP + &#x27; €/mese&#x27; : (/premio mensile minimo/i.test(t) ? (SOLS.length === 1 ? &#x27;Premio mensile minimo · &#x27; + NOMIS[SOLS[0][0]] : &#x27;Premio mensile minimo delle soluzioni scelte&#x27;) : t); }); }); }); });
+    }
     if(SOLS.length &lt; 5){
       o.sezioni = o.sezioni.map(function(z){ if(!/cinque moduli/i.test(z.t)) return z;
         return {t: &#x27;Un piano a moduli&#x27;, p: z.p, parti: z.parti.map(function(pp){ return pp[0] === &#x27;punti&#x27; ? [&#x27;punti&#x27;, pp[1].filter(function(it){ var lab = String(it[0]).replace(/\.$/, &#x27;&#x27;); return !Object.keys(NOMIS).some(function(k){ return NOMIS[k] === lab; }); })] : pp; })}; }); }
