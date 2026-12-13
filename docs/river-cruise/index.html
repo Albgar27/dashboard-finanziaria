@@ -406,9 +406,9 @@ S_('<div class="card"><div class="kick rv">1 · The decision in front of the Boa
    '<div class="grow"><div class="col f1 rv d2"><div class="tiles" style="grid-template-columns:1fr 1fr;gap:10px">' +
    '<div class="tile"><div class="n" data-c="20">0</div><div class="l">river ships by 2031: ten ordered, ten committed</div></div>' +
    '<div class="tile"><div class="n" data-c="1100" data-s="m">0</div><div class="l">USD of investment, 55 million per ship</div></div>' +
-   '<div class="tile"><div class="n" data-c="170">0</div><div class="l">berths per ship, 86 suites in five categories</div></div>' +
+   '<div class="tile"><div class="n" data-c="170">0</div><div class="l">berths per ship, 86 suites, 240 sailing days a year</div></div>' +
    '<div class="tile"><div class="n" data-c="3400">0</div><div class="l">berths in 2031, about 6% of today\'s European beds</div></div></div>' +
-   '<ul class="pts" style="margin-top:14px"><li><b>The product:</b> seven nights on the Rhine or the Danube, drinks, Wi-Fi and one excursion per port included.</li><li><b>The guest:</b> North Americans, the same customers Celebrity already serves at sea.</li><li><b>Our ocean ships</b> returned 18% on invested capital in 2025; Perfecta promises at least 17% by 2027.</li></ul></div>' +
+   '<ul class="pts" style="margin-top:14px"><li><b>The product:</b> seven nights on the Rhine or the Danube, premium and all-inclusive.</li><li><b>The guest:</b> North Americans, the same customers Celebrity already serves at sea.</li><li><b>Our ocean ships</b> returned 18% on invested capital in 2025; the Perfecta target for the group is 17%.</li></ul></div>' +
    '<div class="col f15 rv d3"><div class="leg"><span><i style="background:var(--acc)"></i>Ships operating</span><span><i style="background:var(--ink3)"></i>Investment, USD million</span></div><div class="chart" id="chFleet"></div></div></div>' +
    SRC('Royal Caribbean Group (2025, 2026a); Snyder (2026); Marine Insight (2026); our business plan model.') + '</div>',
    function(){ cntAll(); var el = chart('chFleet'), z = size(el), W = z.w, H = z.h, ml = 30, mr = 20, mt = 30, mb = 30;
@@ -428,8 +428,8 @@ S_('<div class="card"><div class="kick rv">2 · The European river cruise market
    '<div class="tile"><div class="n" data-c="3.73" data-d="1" data-p="€" data-s="bn">0</div><div class="l">gross ticket revenue in 2025</div></div>' +
    '<div class="tile"><div class="n">+8.5<small>%</small></div><div class="l">guest-nights in 2025, after +9.7% in 2024</div></div>' +
    '<div class="tile"><div class="n" style="color:var(--neg)">−2.9<small>%</small></div><div class="l">revenue per night in 2025: 358 → 348 EUR</div></div></div>' +
-   '<p class="note" style="margin-top:12px">The fall is mostly a mix effect: growth comes from European guests who pay less. Viking\'s river yield rose about 8% in the same months. We still cap price growth at 2% a year.</p></div></div>' +
-   SRC('IG RiverCruise (2026), survey of 265 ships, about 69% of the market; Viking Holdings (2025); revenue per night is our calculation.') + '</div>',
+   '<p class="note" style="margin-top:12px">The fall is mostly a mix effect: growth comes from European guests who pay less. Our plan still keeps price growth at 2% a year.</p></div></div>' +
+   SRC('IG RiverCruise (2026); revenue per night is our calculation.') + '</div>',
    function(){ cntAll(); lines(chart('chMkt'), ['2023', '2024', '2025'], [{v: [9.01, 9.88, 10.72], c: 'var(--acc)', w: 4, area: true, lab: function(v){ return nf1.format(v) + 'm'; }}],
      {min: 8, max: 11.4, ticks: [8, 9, 10, 11], mr: 40, tf: function(t){ return t + 'm'; }, aria: 'Guest-nights sold'});
    lines(chart('chRpn'), ['2023', '2024', '2025'], [{v: [346, 358, 348], c: 'var(--c3)', w: 3, lab: function(v){ return v + ' €'; }}],
@@ -442,9 +442,9 @@ S_('<div class="card"><div class="kick rv">3 · Demand: who pays the price</div>
    '<div class="tile"><div class="n" data-c="544819">0</div><div class="l">US and Canadian guests, 8.0 nights each</div></div>' +
    '<div class="tile"><div class="n" data-c="2018" data-p="€" data-s="m">0</div><div class="l">revenue from them, out of 3,728</div></div>' +
    '<div class="tile"><div class="n">2.3<small>×</small></div><div class="l">their price per night vs German-speaking guests</div></div>' +
-   '<div class="tile"><div class="n">≈10<small>%</small></div><div class="l">of North American nights in 2031 needed to fill our 20 ships</div></div></div>' +
+   '<div class="tile"><div class="n">10–12<small>%</small></div><div class="l">of North American nights in 2031 needed to fill our 20 ships</div></div></div>' +
    '<p class="note" style="margin-top:12px">Guests from outside Europe are 45% of passengers and 66% of revenue: that is the segment Celebrity is built for.</p></div></div>' +
-   SRC('IG RiverCruise (2026); market share in 2031 is our calculation: 724,000 guest-nights against about 7.1 million North American nights if demand grows 8.5% a year.') + '</div>',
+   SRC('IG RiverCruise (2026); the 2031 share is our calculation: 724,000 guest-nights against projected North American demand.') + '</div>',
    function(){ cntAll(); hbars(chart('chSrc'), [
      {l: 'Australia & NZ', v: 463}, {l: 'USA & Canada', v: 460, b: 1, c: 'var(--acc)'}, {l: 'Other outside Europe', v: 393}, {l: 'UK & Ireland', v: 377},
      {l: 'France', v: 252}, {l: 'Other European', v: 234}, {l: 'Germany, Austria, Switz.', v: 204}], {max: 520, ml: 170, aria: 'Price per night by source market'}); });
@@ -457,7 +457,7 @@ S_('<div class="card"><div class="kick rv">4 · Supply: a market that is filling
    '<div class="tile"><div class="n" data-c="114">0</div><div class="l">Viking river ships by 2028</div></div>' +
    '<div class="tile"><div class="n">31→50</div><div class="l">AmaWaterways fleet by 2031</div></div>' +
    '<div class="tile"><div class="n">80<small>%</small></div><div class="l">of the market on the Rhine and the Danube</div></div></div>' +
-   '<ul class="pts" style="margin-top:12px"><li><b>Low water</b> hit 2022 and 2026: in 2026 it affected more than half of Viking\'s European river days.</li><li><b>Ports:</b> Amsterdam halves river cruise calls to 1,150 a year from 2028.</li></ul></div></div>' +
+   '<ul class="pts" style="margin-top:12px"><li><b>Low water</b> hit the Rhine and the Danube in 2022 and again in 2026.</li><li><b>Ports:</b> Amsterdam halves river cruise calls to 1,150 a year.</li></ul></div></div>' +
    SRC('IG RiverCruise (2026); Snyder (2026); River Cruise Advisor (2026a); Cruise Passenger (2024).') + '</div>',
    function(){ cntAll(); vbars(chart('chNew'), [{l: '2026', v: 16, c: 'var(--ink3)'}, {l: '2027', v: 19, c: 'var(--acc)'}, {l: '2028', v: 9, c: 'var(--ink3)'}, {l: '2029', v: 4, c: 'var(--ink3)'}, {l: '2030–31', v: 10, c: 'var(--ink3)'}],
      {max: 22, ticks: [0, 5, 10, 15, 20], aria: 'New ships per year'}); });
@@ -466,7 +466,7 @@ S_('<div class="card"><div class="kick rv">4 · Supply: a market that is filling
 S_('<div class="card"><div class="kick rv">5 · Competition and price positioning</div><h2 class="rv d1">Celebrity\'s lead-in fare sits next to AmaWaterways, well above Viking</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--ink3)"></i>Gratuities not included</span><span><i style="background:var(--c3)"></i>Gratuities included</span><span><i style="background:var(--acc)"></i>Celebrity</span></div><div class="chart" id="chFare"></div></div>' +
    '<div class="col f1 rv d3"><div class="mini" style="grid-template-columns:1fr 1fr"><div>Our plan, list price 2027<b>700 USD</b></div><div>Celebrity lead-in, Oct 2027<b>693 USD</b></div><div>Viking lead-in vs real yield<b>386 vs 578</b></div><div>Price that sets NPV to zero<b>656 USD</b></div></div>' +
-   '<p class="note" style="margin-top:12px">Lead-in fares are the cheapest cabin on one departure: Viking sells at 386–428 but earns 578 USD per passenger day. Our 700 USD is an average over five suite categories, close to the fares already published.</p></div></div>' +
+   '<p class="note" style="margin-top:12px">Lead-in fares are the cheapest cabin on one departure: Viking sells at 386–428 but earns 578 USD per passenger day. Our 700 USD is an average over all suite categories, close to the fares Celebrity already publishes.</p></div></div>' +
    SRC('USD per person per night, seven-night Rhine cruises, October 2027: River Cruise Advisor (2026c); Celebrity: seven-night Danube cruise of 28 October 2027, All Aboard Deals (2026).') + '</div>',
    function(){ hbars(chart('chFare'), [{l: 'Scenic', v: 1484, c: 'var(--c3)'}, {l: 'Tauck', v: 1027, c: 'var(--c3)'}, {l: 'AmaWaterways', v: 740}, {l: 'Celebrity', v: 693, b: 1, c: 'var(--acc)'},
      {l: 'Avalon', v: 679}, {l: 'Uniworld', v: 671, c: 'var(--c3)'}, {l: 'Riviera Travel', v: 632}, {l: 'Viking', v: 386}], {max: 1550, ml: 120, line: 656, lineT: 'NPV = 0 at 656', aria: 'Lead-in fares by operator'}); });
@@ -486,7 +486,7 @@ S_('<div class="card"><div class="kick rv">6 · Where our advantage comes from</
 S_('<div class="card"><div class="kick rv">7 · Question 1 · Which company attracts investors most?</div><h2 class="rv d1">Royal Caribbean is the most balanced; Viking is the growth story</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--acc)"></i>Royal Caribbean</span><span><i style="background:var(--c3)"></i>Carnival</span><span><i style="background:var(--ink3)"></i>Viking</span></div><div class="chart" id="chQ1"></div></div>' +
    '<div class="col f1 rv d3"><div class="mini" style="grid-template-columns:1fr 1fr"><div>Revenue 2025, USD bn<b>17.9 · 26.6 · 6.5</b></div><div>Return on equity<b>47.7% · 25.6% · n.m.</b></div><div>Net debt / EBITDA<b>3.1× · 3.4× · 0.95×</b></div><div>Interest coverage<b>4.9× · 3.3× · 4.1×</b></div></div>' +
-   '<p class="note" style="margin-top:12px">Our ROE is almost twice Carnival\'s with similar leverage: the difference is the margin. Viking\'s ROE is not meaningful on an average equity of 0.45 billion; its deposits equal 71% of revenue.</p></div></div>' +
+   '<p class="note" style="margin-top:12px">Our ROE is almost twice Carnival\'s with similar leverage: the difference is the margin. Viking\'s ROE is not meaningful because its equity is tiny (leverage 24.8); its deposits equal 71% of revenue.</p></div></div>' +
    SRC('Our elaboration on the 2025 annual reports: Royal Caribbean Group (2026b), Carnival Corporation &amp; plc (2026), Viking Holdings (2026a).') + '</div>',
    function(){ var el = chart('chQ1'), z = size(el), W = z.w, H = z.h, ml = 10, mt = 24, mb = 44, s = '';
      var G = [['EBIT margin', [27.4, 16.8, 23.1]], ['Net margin', [23.9, 10.4, 17.7]], ['Adj. ROA', [13.4, 8.1, 13.5]], ['Revenue growth', [8.8, 6.4, 21.9]], ['Deposits / revenue', [32, 26, 71]]];
@@ -501,7 +501,7 @@ S_('<div class="card"><div class="kick rv">7 · Question 1 · Which company attr
 S_('<div class="card"><div class="kick rv">8 · Business plan 2026–2031 · base scenario</div><h2 class="rv d1">572 million of revenue in 2031, at an operating margin of about 14%</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--ink3)"></i>Revenue, USD million</span><span><i style="background:var(--acc)"></i>Operating income (EBIT)</span></div><div class="chart" id="chPP"></div></div>' +
    '<div class="col f1 rv d3"><div class="mini" style="grid-template-columns:1fr 1fr"><div data-vt="r1">Revenue 2031<b>572 USD m</b></div><div data-vt="r2">EBIT margin 2031<b>13.9%</b></div><div data-vt="r3">Guest-nights 2031<b>724,000</b></div><div>Realised price 2031<b>758 USD</b></div></div>' +
-   '<ul class="pts" style="margin-top:12px"><li><b>Price:</b> 700 USD list in 2027, minus 10% and 5% launch discounts, then +2% a year.</li><li><b>Occupancy:</b> 75% and 85% at launch, 90% from 2029 (Viking: 96%).</li><li><b>Costs from Viking\'s accounts:</b> 115 USD per guest-night, 7.5m per ship a year, S&amp;A never below 15.6% of revenue.</li></ul></div></div>' +
+   '<ul class="pts" style="margin-top:12px"><li><b>Price:</b> 700 USD list in 2027, minus 10% and 5% launch discounts, then +2% a year.</li><li><b>Occupancy:</b> 75% and 85% at launch, 88% from 2029, 89% in 2031 (Viking: 96%).</li><li><b>Fixed costs per ship:</b> 13.8m a year: vessel 8.0, S&amp;A 4.3, depreciation 1.6; S&amp;A at Viking\'s 15.6% of revenue.</li></ul></div></div>' +
    SRC('Our business plan model. Margin stays near 14% after 2029: with S&amp;A tied to revenue, twenty ships earn the same margin as ten; Viking 23.1%, the group 27.4%.') + '</div>',
    function(){ var el = chart('chPP'), z = size(el), W = z.w, H = z.h, ml = 44, mr = 10, mt = 26, mb = 30, s = '';
      var yrs = ['2026', '2027', '2028', '2029', '2030', '2031'], rev = [0, 16.2, 147.5, 272.7, 418.8, 572.2], ebit = [-15, -18.6, 6.0, 38.9, 58.9, 79.5], mg = [null, null, '4.0%', '14.3%', '14.1%', '13.9%'];
@@ -521,7 +521,7 @@ S_('<div class="card"><div class="kick rv">9 · Cash flows and value</div><h2 cl
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--ink3)"></i>Free cash flow</span><span><i style="background:var(--acc)"></i>Cumulative</span></div><div class="chart" id="chFCF"></div></div>' +
    '<div class="col f1 rv d3"><div class="chart" id="chBridge" style="min-height:200px"></div>' +
    '<div class="mini" style="grid-template-columns:1fr 1fr"><div>IRR with terminal value<b>12.6%</b></div><div>IRR over ships\' life, to 2056<b>12.3%</b></div><div>Payback, undiscounted<b>≈12 years</b></div><div>Deposits in 2030<b>≈200m, 18% of ships</b></div></div></div></div>' +
-   SRC('Our business plan model; discount rate 10%, terminal growth 2%; deposits 35% of the following year\'s revenue (group 32%, Viking 71%).') + '</div>',
+   SRC('Our business plan model; discount rate 10%, terminal growth 2%; customer deposits as a share of revenue: group 32%, Viking 71%.') + '</div>',
    function(){ lines(chart('chFCF'), ['2026', '2027', '2028', '2029', '2030', '2031'], [
        {v: [-119.3, -310.7, -471.9, -643.2, -785.2, -674.5], c: 'var(--acc)', w: 4, area: true, n: '−675', lab: function(v){ return nf0.format(v); }},
        {v: [-119.3, -191.4, -161.2, -171.3, -142.0, 110.7], c: 'var(--ink3)', w: 2.5, n: 'FCF'}],
@@ -538,8 +538,8 @@ S_('<div class="card"><div class="kick rv">9 · Cash flows and value</div><h2 cl
 S_('<div class="card"><div class="kick rv">10 · What the value depends on</div><h2 class="rv d1">Price decides everything: the NPV turns negative below 656 USD</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--acc)"></i>NPV, USD million, by list price per guest-night</span></div><div class="chart" id="chPrice"></div></div>' +
    '<div class="col f1 rv d3"><div class="chart" id="chScen" style="min-height:190px"></div>' +
-   '<p class="note">656 USD is only 6% below our plan, and almost exactly the lead-in fare Celebrity is already publishing. The value also rests on the terminal value: without it, the plan is −583 million to 2031.</p></div></div>' +
-   SRC('Our business plan model; scenarios as in Table 7.1 of the report (price 600 / 700 / 740 USD, occupancy 82% / 90% / 94% from 2029).') + '</div>',
+   '<p class="note">656 USD is only 6% below our list price, and below the 693 USD lead-in fare Celebrity already publishes. The value also rests on the terminal value: without it, the plan is −583 million to 2031.</p></div></div>' +
+   SRC('Our business plan model; pessimistic, base and optimistic scenarios as in the report.') + '</div>',
    function(){ lines(chart('chPrice'), ['600', '650', '656', '700', '740'], [{v: [-62, -6, 0, 49, 209], c: 'var(--acc)', w: 4, lab: function(v){ return (v > 0 ? '+' : '') + v; }}],
        {min: -90, max: 240, ticks: [-50, 0, 50, 100, 150, 200], mr: 30, aria: 'NPV by price',
         extra: function(X, Y, W, H){ return '<line x1="' + X(2) + '" x2="' + X(2) + '" y1="16" y2="' + (H - 30) + '" stroke="var(--neg)" stroke-width="2" stroke-dasharray="6 5"' + AN('fadeu', .5, 1.4) + '/>' + T(X(2) + 8, 30, 'break-even price 656', 'vl', 'style="fill:var(--neg)"' + AN('fadeu', .5, 1.5)); }});
@@ -599,7 +599,7 @@ S_('<div class="card"><div class="kick rv">13 · Question 3 · Break-even in uni
 /* ============ 14 · OPTIONS ============ */
 S_('<div class="card"><div class="kick rv">14 · How to enter, not only whether</div><h2 class="rv d1">The prudent option is not the safe one: ten ships and stop is worth almost nothing</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--acc)"></i>NPV, base case, USD million</span><span><i style="background:var(--ink3)"></i>Probability NPV &gt; 0</span></div><div class="chart" id="chOpt"></div></div>' +
-   '<div class="col f1 rv d3"><ul class="pts"><li><b>The second wave</b> adds value at any price above about 509 USD, below every published fare: the real risk is entering, not expanding.</li><li><b>Selling the ships</b> beats keeping them only below about 498 USD: never in 10,000 simulations. Resale losses and deposit refunds cost more than operating losses.</li><li><b>Chartering</b> is convenient only below about 5.8 million USD per ship a year; no public rates exist.</li></ul></div></div>' +
+   '<div class="col f1 rv d3"><ul class="pts"><li><b>The second wave</b> adds value at any price above about 509 USD, far below our 700: the real risk is entering, not expanding.</li><li><b>Selling the ships</b> beats keeping them only if the price falls below about 498 USD.</li><li><b>Chartering</b> is convenient only below about 5.8 million USD per ship a year; no public rates exist.</li></ul></div></div>' +
    SRC('Our business plan model; probabilities from 10,000 simulations.') + '</div>',
    function(){ var el = chart('chOpt'), z = size(el), W = z.w, H = z.h, ml = 190, mr = 70, s = '', O = [['Do nothing', 0, null], ['Phase 1 only: 10 ships', 5, 14], ['Phase 1 with exit option', 5, 14], ['Second wave subject to price', 49, 56], ['Full 20-ship programme', 49, 56]], rh = H / O.length;
      O.forEach(function(o, i){ var y = i * rh + rh * .18, h = rh * .3, dl = .2 + i * .15, us = i === 4;
@@ -612,11 +612,11 @@ S_('<div class="card"><div class="kick rv">14 · How to enter, not only whether<
 S_('<div class="card"><div class="kick rv">15 · Risks and the indicators we will watch</div><h2 class="rv d1">Five risks, four numbers to review at the end of 2027 and 2028</h2>' +
    '<div class="q4 rv d2" style="grid-template-columns:repeat(3,1fr)">' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Price pressure</div><h3 style="margin:0">58 new ships by 2031</h3><p>Average price per night already −2.9% in 2025. Mitigation: no structural discounts, occupancy before price.</p></div>' +
-   '<div class="qp"><div class="qk" style="color:var(--neg)">Low water</div><h3 style="margin:0">2022 and 2026 droughts</h3><p>More than half of Viking\'s European days affected in 2026. Mitigation: sister-ship swaps, season stretched to Feb–Mar and Nov.</p></div>' +
-   '<div class="qp"><div class="qk" style="color:var(--neg)">Ports</div><h3 style="margin:0">Amsterdam: 1,150 calls a year</h3><p>From 2028, half the previous number. Mitigation: alternative embarkation ports.</p></div>' +
+   '<div class="qp"><div class="qk" style="color:var(--neg)">Low water</div><h3 style="margin:0">2022 and 2026 droughts</h3><p>Cancelled or shortened cruises. Mitigation: itineraries and ship swaps between sections of the rivers.</p></div>' +
+   '<div class="qp"><div class="qk" style="color:var(--neg)">Ports</div><h3 style="margin:0">Amsterdam: 1,150 calls a year</h3><p>Half the previous number of river cruise calls. Mitigation: alternative embarkation ports.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Currency</div><h3 style="margin:0">Costs in euro, revenue in dollars</h3><p>A euro 10% stronger without higher prices would change our recommendation.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Cannibalisation</div><h3 style="margin:0">Guests taken from our own ships</h3><p>Track the share of river guests from outside the Celebrity customer base.</p></div>' +
-   '<div class="qp" style="border-color:var(--acc)"><div class="qk" style="color:var(--acc)">KPIs</div><h3 style="margin:0">Realised price ≥ 656 USD · occupancy ≈ 90% · S&amp;A ≤ 15.6% · deposits ≈ 35%</h3><p>Reviewed by the Board at the end of 2027 and 2028.</p></div></div>' +
+   '<div class="qp" style="border-color:var(--acc)"><div class="qk" style="color:var(--acc)">KPIs</div><h3 style="margin:0">Realised price ≥ 656 USD · occupancy ≈ 88% · S&amp;A ≤ 15.6% · deposits on plan</h3><p>Reviewed by the Board at the end of 2027 and 2028.</p></div></div>' +
    SRC('IG RiverCruise (2026); River Cruise Advisor (2026a, 2026b); Cruise Passenger (2024); Investing.com (2026); our business plan model.') + '</div>', null);
 
 /* ============ 16 · RECOMMENDATION ============ */
