@@ -395,9 +395,9 @@ var SRC = function(t){ return '<div class="src rv d4">' + t + '</div>'; };
 /* ============ 0 · TITLE ============ */
 S_('<div class="card cover"><div class="aur"><i></i><i></i><i></i></div><div class="cnum"><b id="covN">0</b><span>million USD for 20 river ships</span></div>' +
    '<div class="kick rv">Business plan · Office of the CFO · Royal Caribbean Group</div>' +
-   '<h1 class="rv d1">Celebrity River Cruises: entering the European river cruise market</h1>' +
+   '<h1 class="rv d1">Celebrity River Cruises: entering the European river cruise market</h1><div class="rv d1" style="font-weight:600;color:var(--ink2);margin:-4px 0 10px">Alberto Garau · Chiara Biasiutti</div>' +
    '<p class="lead rv d2">Does the twenty-ship programme create value for our shareholders, and under which conditions?</p>' +
-   '<div class="tags rv d3"><span>Market</span><span>Competition</span><span>Financial analysis</span><span>Business plan</span><span>Price–volume</span><span>Break-even</span><span>Risks</span></div>' +
+   '<div class="tags rv d3"><span>Market</span><span>Competition</span><span>Financial analysis</span><span>Financial plan</span><span>Price–volume</span><span>Break-even</span><span>Risks</span></div>' +
    '<div class="start rv d4">Click anywhere or press <b>→</b> to start</div></div>',
    function(){ var n = document.getElementById('covN'); if(n) setTimeout(function(){ conta(n, 1100, function(v){ return nf0.format(v); }, 2200); }, 400); });
 
@@ -424,7 +424,7 @@ S_('<div class="card"><div class="kick rv">1 · The decision in front of the Boa
 S_('<div class="card"><div class="kick rv">2 · The European river cruise market</div><h2 class="rv d1">Volumes grow fast; the average price does not</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--acc)"></i>Guest-nights sold, million</span></div><div class="chart" id="chMkt" style="flex:1.3"></div><div class="leg" style="margin-top:8px"><span><i style="background:var(--c3)"></i>Revenue per guest-night, EUR</span></div><div class="chart" id="chRpn" style="flex:1"></div></div>' +
    '<div class="col f1 rv d3"><div class="tiles" style="grid-template-columns:1fr 1fr;gap:10px">' +
-   '<div class="tile"><div class="n" data-c="1.49" data-d="1" data-s="m">0</div><div class="l">passengers in 2025</div></div>' +
+   '<div class="tile"><div class="n">1.49<small>m</small></div><div class="l">passengers in 2025</div></div>' +
    '<div class="tile"><div class="n" data-c="3.73" data-d="1" data-p="€" data-s="bn">0</div><div class="l">gross ticket revenue in 2025</div></div>' +
    '<div class="tile"><div class="n">+8.5<small>%</small></div><div class="l">guest-nights in 2025, after +9.7% in 2024</div></div>' +
    '<div class="tile"><div class="n" style="color:var(--neg)">−2.9<small>%</small></div><div class="l">revenue per night in 2025: 358 → 348 EUR</div></div></div>' +
@@ -474,7 +474,7 @@ S_('<div class="card"><div class="kick rv">5 · Competition and price positionin
 /* ============ 6 · VRIO ============ */
 S_('<div class="card"><div class="kick rv">6 · Where our advantage comes from</div><h2 class="rv d1">Any competitor can buy a river ship; only we have the guests</h2>' +
    '<div class="q4 rv d2" style="grid-template-columns:repeat(3,1fr)">' +
-   '<div class="qp"><div class="qk" style="color:var(--pos)">Sustained advantage</div><h3 style="margin:0">North American Celebrity guests and loyalty programme</h3><p>Valuable, rare, hard to imitate and organised: Viking built its base one guest at a time, over twenty years of advertising.</p></div>' +
+   '<div class="qp"><div class="qk" style="color:var(--pos)">Sustained advantage</div><h3 style="margin:0">North American Celebrity guests and loyalty programme</h3><p>Valuable, rare, hard to imitate and organised: Viking built its base one guest at a time, through decades of advertising in North America.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--pos)">Sustained advantage</div><h3 style="margin:0">Financial strength of the group</h3><p>Twenty ships ordered without project financing; purchasing power for food, beverages and insurance.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--acc)">Temporary advantage</div><h3 style="margin:0">The Celebrity brand in the premium segment</h3><p>Rare among river operators but only partly hard to imitate.</p></div>' +
    '<div class="qp"><div class="qk">Competitive parity</div><h3 style="margin:0">River ships and travel advisors</h3><p>Everyone can buy them: they do not explain why we should win.</p></div>' +
@@ -498,10 +498,10 @@ S_('<div class="card"><div class="kick rv">7 · Question 1 · Which company attr
      svgIn(el, W, H, s, 'Profitability comparison'); });
 
 /* ============ 8 · PROFIT PLAN ============ */
-S_('<div class="card"><div class="kick rv">8 · Business plan 2026–2031 · base scenario</div><h2 class="rv d1">572 million of revenue in 2031, at an operating margin of about 14%</h2>' +
+S_('<div class="card"><div class="kick rv">8 · Financial plan 2026–2031 · base scenario</div><h2 class="rv d1">572 million of revenue in 2031, at an operating margin of about 14%</h2>' +
    '<div class="grow"><div class="col f15 rv d2"><div class="leg"><span><i style="background:var(--ink3)"></i>Revenue, USD million</span><span><i style="background:var(--acc)"></i>Operating income (EBIT)</span></div><div class="chart" id="chPP"></div></div>' +
    '<div class="col f1 rv d3"><div class="mini" style="grid-template-columns:1fr 1fr"><div data-vt="r1">Revenue 2031<b>572 USD m</b></div><div data-vt="r2">EBIT margin 2031<b>13.9%</b></div><div data-vt="r3">Guest-nights 2031<b>724,000</b></div><div>Realised price 2031<b>758 USD</b></div></div>' +
-   '<ul class="pts" style="margin-top:12px"><li><b>Price:</b> 700 USD list in 2027, minus 10% and 5% launch discounts, then +2% a year.</li><li><b>Occupancy:</b> 75% and 85% at launch, 88% from 2029, 89% in 2031 (Viking: 96%).</li><li><b>Fixed costs per ship:</b> 13.8m a year: vessel 8.0, S&amp;A 4.3, depreciation 1.6; S&amp;A at Viking\'s 15.6% of revenue.</li></ul></div></div>' +
+   '<ul class="pts" style="margin-top:12px"><li><b>Price:</b> 700 USD list in 2027, minus 10% and 5% launch discounts, then +2% a year.</li><li><b>Occupancy:</b> 75% and 85% at launch, 90% at steady state, 88–89% across the fleet while new ships ramp up (Viking: 96%).</li><li><b>Fixed costs per ship:</b> 13.8m a year: vessel 8.0, S&amp;A 4.3, depreciation 1.6; S&amp;A at Viking\'s 15.6% of revenue.</li></ul></div></div>' +
    SRC('Our business plan model. Margin stays near 14% after 2029: with S&amp;A tied to revenue, twenty ships earn the same margin as ten; Viking 23.1%, the group 27.4%.') + '</div>',
    function(){ var el = chart('chPP'), z = size(el), W = z.w, H = z.h, ml = 44, mr = 10, mt = 26, mb = 30, s = '';
      var yrs = ['2026', '2027', '2028', '2029', '2030', '2031'], rev = [0, 16.2, 147.5, 272.7, 418.8, 572.2], ebit = [-15, -18.6, 6.0, 38.9, 58.9, 79.5], mg = [null, null, '4.0%', '14.3%', '14.1%', '13.9%'];
@@ -560,7 +560,7 @@ S_('<div class="card"><div class="kick rv">11 · 10,000 simulations</div><h2 cla
    '<div class="tile"><div class="n" style="color:var(--neg)">−66</div><div class="l">1 future in 20 is worse than this</div></div>' +
    '<div class="tile"><div class="n" style="color:var(--pos)">+105</div><div class="l">1 future in 20 is better than this</div></div></div>' +
    '<p class="note" style="margin-top:12px">A thin, two-sided bet: the plan earns roughly its cost of capital, and price is the variable to watch first.</p></div></div>' +
-   SRC('Our Monte Carlo simulation, 10,000 draws of price, occupancy, costs and deposits around the base case.') + '</div>',
+   SRC('Our Monte Carlo simulation, 10,000 draws of price, price growth, occupancy, direct costs, vessel costs and cost per ship around the base case.') + '</div>',
    function(){ cntAll(); var el = chart('chMC'), z = size(el), W = z.w, H = z.h, lo = -100, hi = 140, X = function(v){ return 30 + (v - lo) / (hi - lo) * (W - 60); }, cy = H * .5, sp = Math.min(150, H * .3), s = '';
      for(var t = -100; t <= 140; t += 20) s += '<line class="axl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (cy - sp) + '" y2="' + (cy + sp) + '"' + (t === 0 ? ' style="stroke:var(--ink);stroke-width:2"' : '') + '/>' + T(X(t), cy + sp + 22, (t > 0 ? '+' : '') + t, 'ax', 'text-anchor="middle"');
      s += '<rect x="' + X(lo) + '" y="' + (cy - sp) + '" width="' + (X(0) - X(lo)) + '" height="' + 2 * sp + '" fill="var(--neg)" opacity=".08"/><rect x="' + X(0) + '" y="' + (cy - sp) + '" width="' + (X(hi) - X(0)) + '" height="' + 2 * sp + '" fill="var(--pos)" opacity=".08"/>';
@@ -612,11 +612,11 @@ S_('<div class="card"><div class="kick rv">14 · How to enter, not only whether<
 S_('<div class="card"><div class="kick rv">15 · Risks and the indicators we will watch</div><h2 class="rv d1">Five risks, four numbers to review at the end of 2027 and 2028</h2>' +
    '<div class="q4 rv d2" style="grid-template-columns:repeat(3,1fr)">' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Price pressure</div><h3 style="margin:0">58 new ships by 2031</h3><p>Average price per night already −2.9% in 2025. Mitigation: no structural discounts, occupancy before price.</p></div>' +
-   '<div class="qp"><div class="qk" style="color:var(--neg)">Low water</div><h3 style="margin:0">2022 and 2026 droughts</h3><p>Cancelled or shortened cruises. Mitigation: itineraries and ship swaps between sections of the rivers.</p></div>' +
+   '<div class="qp"><div class="qk" style="color:var(--neg)">Low water</div><h3 style="margin:0">2022 and 2026 droughts</h3><p>Cancelled or shortened cruises. Mitigation: ship swaps and coach transfers, longer season, itineraries on other rivers.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Ports</div><h3 style="margin:0">Amsterdam: 1,150 calls a year</h3><p>Half the previous number of river cruise calls. Mitigation: alternative embarkation ports.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Currency</div><h3 style="margin:0">Costs in euro, revenue in dollars</h3><p>A euro 10% stronger without higher prices would change our recommendation.</p></div>' +
    '<div class="qp"><div class="qk" style="color:var(--neg)">Cannibalisation</div><h3 style="margin:0">Guests taken from our own ships</h3><p>Track the share of river guests from outside the Celebrity customer base.</p></div>' +
-   '<div class="qp" style="border-color:var(--acc)"><div class="qk" style="color:var(--acc)">KPIs</div><h3 style="margin:0">Realised price ≥ 656 USD · occupancy ≈ 88% · S&amp;A ≤ 15.6% · deposits on plan</h3><p>Reviewed by the Board at the end of 2027 and 2028.</p></div></div>' +
+   '<div class="qp" style="border-color:var(--acc)"><div class="qk" style="color:var(--acc)">KPIs</div><h3 style="margin:0">Realised price ≥ 656 USD · occupancy ≈ 90% · S&amp;A ≤ 15.6% · deposits ≥ 30% of next year\'s revenue</h3><p>Reviewed by the Board at the end of 2027 and 2028.</p></div></div>' +
    SRC('IG RiverCruise (2026); River Cruise Advisor (2026a, 2026b); Cruise Passenger (2024); Investing.com (2026); our business plan model.') + '</div>', null);
 
 /* ============ 16 · RECOMMENDATION ============ */
@@ -643,7 +643,7 @@ S_('<div class="card"><div class="kick rv">17 · References</div><h2 class="rv d
    '<p>Royal Caribbean Group. (2025, 2026a). Results press releases; (2026b) <i>Form 10-K 2025</i>.</p>' +
    '<p>Sherman\'s Travel. (2026). <i>What you need to know about Celebrity\'s new river cruises</i>.</p>' +
    '<p>Skift. (2025). <i>Royal Caribbean to add river cruises under Celebrity brand in 2027</i>.</p>' +
-   '<p>Snyder, B. (2026). River fleet expansion plans of the main operators.</p>' +
+   '<p>Snyder, J. (2026, November 12). River cruising shifts into high gear. <i>Riviera Maritime Media</i>.</p>' +
    '<p>Viking Holdings Ltd. (2025, 2026a). Quarterly and full-year 2025 results.</p></div></div>', null);
 
 /* ====================== NAVIGATION ====================== */
