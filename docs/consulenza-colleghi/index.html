@@ -14562,7 +14562,7 @@ var RED = {'15': 14000, '28': 22000, '50': 38000, '99': 60000};
 var anno = new Date().getFullYear();
 var eta0 = +Q.eta > 17 && +Q.eta < 70 ? +Q.eta : 37;
 var P = {tab: 'piano', lav: 'dip', eta: eta0, etaP: 67, red: RED[Q.red] || (+Q.red > 1000 ? +Q.red : 30000), contr: +Q.pip > 0 ? +Q.pip : 1200,
-  dat: 0, bus: 0, tfr: true, comp: 'lc', r: 3, ltc: false, add: 0, infl: 2, anni: 30};
+  dat: 0, bus: 0, tfr: true, comp: 'lc', r: 3, ltc: true, add: 0, infl: 2, anni: 30};
 P.anni = Math.max(1, P.etaP - P.eta);
 var DEDUC = 5300, TFR_Q = 0.0691;
 /* ---------- dati ufficiali ---------- */
