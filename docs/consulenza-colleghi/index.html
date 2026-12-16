@@ -14562,7 +14562,7 @@ var RED = {'15': 14000, '28': 22000, '50': 38000, '99': 60000};
 var anno = new Date().getFullYear();
 var eta0 = +Q.eta > 17 && +Q.eta < 70 ? +Q.eta : 37;
 var P = {tab: 'piano', lav: 'dip', eta: eta0, etaP: 67, red: RED[Q.red] || (+Q.red > 1000 ? +Q.red : 30000), contr: +Q.pip > 0 ? +Q.pip : 1200,
-  dat: 0, bus: 0, tfr: true, comp: 'lc', r: 3, ltc: true, add: 0, infl: 2, anni: 30};
+  dat: 0, bus: 0, tfr: true, comp: 'lc', r: 3, ltc: false, add: 0, infl: 2, anni: 30};
 P.anni = Math.max(1, P.etaP - P.eta);
 var DEDUC = 5300, TFR_Q = 0.0691;
 /* ---------- dati ufficiali ---------- */
@@ -14616,7 +14616,7 @@ function calc(){
   var versAnno = C + B + D + T, rows = [], V = 0, VV = 0, vers = 0;
   for(var t = 1; t <= n; t++){
     var age = P.eta + t - 1, r = rendDi(age) / 100;
-    V = V * (1 + r) + versAnno * (1 - car); vers += versAnno;
+    V = V * (1 + r) + versAnno * (1 - car) * Math.sqrt(1 + r); vers += versAnno; /* versamenti distribuiti nell'anno: in media rendono sei mesi */
     VV = VV * (1 + r / 0.8 * 0.74) + C + B;
     rows.push({a: anno + t - 1, eta: age, r: r * 100, tu: C + B, dat: D, tfr: T, ded: ded, risp: risp, V: V, vers: vers});
   }
@@ -14707,7 +14707,7 @@ function risPiano(){
     '<div class="mo-mut">netti, su ' + e0(c.lordo) + ' accumulati · ' + nomeComp() + '</div>' +
     gArea(c.rows) +
     kv([['Versi tu in ' + c.n + ' anni', e0(c.versTu)], ['Dal datore e dal TFR', e0(c.versDat + c.versTfr)], ['Rendimenti', e0(c.rend), 'mo-ok']]) +
-    kv([['Rimborso IRPEF ogni anno', e0(c.risp), 'mo-ok', P.lav === 'for' ? 'forfettario: nessuna deduzione' : c.spA], ['Ti costa davvero, al mese', e0(Math.max(0, (c.C + c.B - c.risp) / 12)), '', 'dopo il rimborso'], ['Tassa sulla prestazione', (c.tassa < 1 ? 'nessuna, contributi non dedotti' : pc(c.al * 100)), '', c.n > 15 ? 'scende con gli anni' : 'dal 16° anno scende']]) +
+    kv([['Rimborso IRPEF ogni anno', e0(c.risp), 'mo-ok', P.lav === 'for' ? 'forfettario: nessuna deduzione' : c.spA], ['Ti costa davvero, al mese', e0(Math.max(0, (c.C + c.B - c.risp) / 12)), '', 'dopo il rimborso'], ['Tassa sulla prestazione', (c.tassa < 1 ? 'nessuna, contributi non dedotti' : pc(c.al * 100)), '', c.tassa < 1 ? 'si comunicano al fondo' : (c.n > 15 ? 'scende con gli anni' : 'dal 16° anno scende')]]) +
     '<div class="pp-box"><div class="pp-lab">Come puoi riceverlo</div>' +
     (c.tutto ? kv([['Tutto in capitale', e0(c.netto), 'mo-acc', 'subito, alla pensione'], ['Oppure tutto in rendita', e0(c.rendM) + '<small> al mese</small>'], ['O metà e metà', e0(c.meta) + ' + ' + e0(c.rendM50) + '<small> al mese</small>']]) + '<p class="pp-hint">Si può prendere tutto in capitale perché la rendita del 70% della posizione resterebbe sotto la metà dell\'assegno sociale (3.550 € l\'anno nel 2026): succede con posizioni fino a circa ' + e0(c.soglia) + '.</p>' : kv([['Tutto in rendita', e0(c.rendM) + '<small> al mese</small>', 'mo-acc'], ['Metà in capitale', e0(c.meta), '', 'subito, alla pensione'], ['più una rendita di', e0(c.rendM50) + '<small> al mese</small>']]) + '<p class="pp-hint">La posizione supera circa ' + e0(c.soglia) + ': il capitale è al massimo il 50%. Sotto quella soglia, o per chi era iscritto prima del 29/04/1993, si può prendere tutto in capitale.</p>') +
     '<p class="pp-hint">Rendita stimata su circa ' + Math.round(c.ar) + ' anni di vita attesa a ' + P.etaP + ' anni: l\'importo vero dipende dai coefficienti del contratto. Dal 2026 si può scegliere anche una rendita a durata definita, prelievi liberi o un piano frazionato: vedi «Prestazioni e novità 2026».</p></div>' +
