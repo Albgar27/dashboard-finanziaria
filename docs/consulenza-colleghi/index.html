@@ -4142,11 +4142,11 @@ function salMix0(inv, sal, cliente, opz){
     if(p[0] === &#x27;two&#x27;) return &#x27;&lt;div class=&quot;two&quot;&gt;&lt;div&gt;&#x27; + p[1].map(parte).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&lt;div&gt;&#x27; + p[2].map(parte).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
     return &#x27;&#x27;;
   }
-  var CAT = {smart: &#x27;Accumulo&#x27;, valore: &#x27;Investimento&#x27;, oro: &#x27;Investimento prudente&#x27;, scenari: &#x27;Contesto di mercato&#x27;, persempre: &#x27;Copertura non autosufficienza&#x27;, peramore: &#x27;Copertura vita&#x27;, semplice: &#x27;Copertura infortuni e malattia&#x27;, wsalute: &#x27;Copertura sanitaria&#x27;, casasemplice: &#x27;Copertura casa e vita privata&#x27;, pip: &#x27;Previdenza complementare&#x27;, confronto: &#x27;Il punto di partenza&#x27;};
+  var CAT = {smart: &#x27;Accumulo&#x27;, valore: &#x27;Investimento&#x27;, oro: &#x27;Investimento prudente&#x27;, scenari: &#x27;Contesto di mercato&#x27;, persempre: &#x27;Copertura non autosufficienza&#x27;, peramore: &#x27;Copertura vita&#x27;, semplice: &#x27;Copertura infortuni e malattia&#x27;, wsalute: &#x27;Copertura sanitaria&#x27;, casasemplice: &#x27;Copertura casa e vita privata&#x27;, pip: &#x27;Previdenza complementare&#x27;, confronto: &#x27;Il punto di partenza&#x27;, az_crisi: &#x27;Consulenza all\&#x27;impresa&#x27;, az_tfr: &#x27;Consulenza all\&#x27;impresa&#x27;, az_dip: &#x27;Consulenza all\&#x27;impresa&#x27;, az_tfm: &#x27;Consulenza all\&#x27;impresa&#x27;, az_keyman: &#x27;Consulenza all\&#x27;impresa&#x27;, az_salute: &#x27;Consulenza all\&#x27;impresa&#x27;};
   function banda(n, t, a, v){ return &#x27;&lt;div class=&quot;mx-sol &#x27; + (a || &#x27;inv&#x27;) + &#x27;&quot;&gt;&lt;b&gt;&#x27; + n + &#x27;&lt;/b&gt;&#x27; + (CAT[v] ? &#x27;&lt;strong&gt;&#x27; + CAT[v] + &#x27;&lt;/strong&gt;&#x27; : &#x27;&#x27;) + (v === &#x27;scenari&#x27; || v === &#x27;confronto&#x27; || (CAT[v] &amp;&amp; CAT[v].toLowerCase().indexOf(String(t).toLowerCase()) &gt;= 0) ? &#x27;&#x27; : &#x27;&lt;span&gt;&#x27; + esc(t) + &#x27;&lt;/span&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27;; }
 
   /* elementi di ciascuna area: [{s: soluzione, x: approfondimento, h: html}] */
-  var invItems = [], salItems = [], prevItems = [];
+  var invItems = [], salItems = [], prevItems = [], azItems = [];
   function voci(lista, invItems){
   (lista || []).forEach(function(o, si){
     o.sezioni.forEach(function(z, k){
@@ -4172,7 +4172,7 @@ function salMix0(inv, sal, cliente, opz){
     });
   });
   }
-  voci(inv, invItems); voci(opz.prev, prevItems);
+  voci(inv, invItems); voci(opz.prev, prevItems); voci(opz.az, azItems);
   (sal || []).forEach(function(v, si){
     if(v &amp;&amp; typeof v === &#x27;object&#x27; &amp;&amp; v.sezioni){
       v.sezioni.forEach(function(z, k){ salItems.push({s: si, p: 1, b: k === 0 ? banda(esc(v.nome), v.tag, &#x27;sal&#x27;, v.v) : &#x27;&#x27;, h: shSec(esc(z.t), z.parti.map(parte).join(&#x27;&#x27;))}); });
@@ -4211,6 +4211,8 @@ function salMix0(inv, sal, cliente, opz){
   if(invItems.length) AREE.push({ar: &#x27;a-inv&#x27;, items: invItems, testa: shHead(titoloInv(), &#x27;Risparmio e investimento · &#x27; + ETI, nome), mini: shMini(&#x27;Risparmio e investimento · &#x27; + ETI, nome), foot: footI});
   var footP = &#x27;&lt;div class=&quot;sh-foot&quot;&gt;&lt;b&gt;MESSAGGIO PUBBLICITARIO.&lt;/b&gt; Prima dell\&#x27;adesione leggere la Nota informativa e il Regolamento di Alleata Previdenza, piano individuale pensionistico di tipo assicurativo, disponibili nelle Agenzie Alleanza e su www.alleanza.it. Alleata Previdenza è offerta da Alleanza Assicurazioni S.p.A. (Gruppo Generali); il consulente opera come intermediario assicurativo per conto dell\&#x27;impresa. Le simulazioni usano ipotesi di rendimento non garantite e non sono dati ufficiali né un preventivo.&lt;/div&gt;&#x27;;
   if(prevItems.length) AREE.push({ar: &#x27;a-inv&#x27;, items: prevItems, testa: shHead(&#x27;La tua &lt;em&gt;pensione&lt;/em&gt;&#x27;, &#x27;Previdenza complementare · &#x27; + ETI, nome), mini: shMini(&#x27;Previdenza complementare · &#x27; + ETI, nome), foot: footP});
+  var footA = &#x27;&lt;div class=&quot;sh-foot&quot;&gt;&lt;b&gt;MESSAGGIO PUBBLICITARIO.&lt;/b&gt; Sintesi illustrativa di norme e simulazioni basate sulle ipotesi indicate: non è una consulenza legale o fiscale, e l\&#x27;applicazione al caso concreto va verificata con il commercialista dell\&#x27;impresa. Per i prodotti citati, prima della sottoscrizione leggere KID, DIP aggiuntivo, Set informativo o Nota informativa, disponibili nelle Agenzie Alleanza e su www.alleanza.it. I prodotti sono offerti da Alleanza Assicurazioni S.p.A. (Gruppo Generali); il consulente opera come intermediario assicurativo per conto dell\&#x27;impresa. Documento illustrativo, non contrattuale.&lt;/div&gt;&#x27;;
+  if(azItems.length) AREE.push({ar: &#x27;a-inv&#x27;, items: azItems, testa: shHead(&#x27;La tua &lt;em&gt;impresa&lt;/em&gt;&#x27;, &#x27;Aziende · &#x27; + ETI, nome), mini: shMini(&#x27;Aziende · &#x27; + ETI, nome), foot: footA});
   if(salItems.length) AREE.push({ar: &#x27;a-sal&#x27;, items: salItems, testa: shHead(&#x27;La tua &lt;em&gt;protezione&lt;/em&gt;&#x27;, &#x27;Salute e protezione · &#x27; + ETI, nome), mini: shMini(&#x27;Salute e protezione · &#x27; + ETI, nome), foot: footS});
 
   /* il prospetto unico è sempre in A4 pieno: il formato ridotto di Safari vale solo per la stampa della dashboard */
@@ -13280,15 +13282,17 @@ var SAL = [['confronto','Perché parlarne','I dati della salute in Italia'],['pe
 var INV = [['scenari','Scenari globali','Il contesto dei mercati'],['valore','Orizzonte Valore','Investimento a premio unico'],['oro','ValoreOro','Gestione Separata a premio unico'],['smart','Orizzonte Smart','Piano di risparmio'],['stile','Stile Unico','Gestione Separata e Linee di OICR']];
 var PREV = [['pip','Alleata Previdenza','Previdenza complementare']];
 var TUTTE = SAL.concat(INV, PREV);
+/* schede Aziende nel prospetto: id con prefisso az_, dati dal modulo Aziende */
+function azL(){ try{ return window.__az && window.__az.sintesi ? window.__az.viste.map(function(x){ return ['az_' + x[0], x[1], window.__az.tag(x[0])]; }) : []; }catch(e){ return []; } }
 /* schede disegnate dalla testata (Momenti): non sono nei riquadri e non entrano nel prospetto */
 var NATIVE = {ruota: 1, eta67: 1, pip: 1, tempo: 1, sogni: 1, lettera: 1}, ultimaFr = {sal: 'confronto', inv: 'scenari', prev: 'scenari'};
 var fSal = document.getElementById('fSal'), fInv = document.getElementById('fInv'), fPrint = document.getElementById('fPrint');
 var $ = function(s){ return document.querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-function area(v){ return SAL.some(function(x){ return x[0] === v; }) ? 'sal' : (PREV.some(function(x){ return x[0] === v; }) ? 'prev' : 'inv'); }
+function area(v){ if(/^az_/.test(v)) return 'az'; return SAL.some(function(x){ return x[0] === v; }) ? 'sal' : (PREV.some(function(x){ return x[0] === v; }) ? 'prev' : 'inv'); }
 function frame(a){ return a === 'sal' ? fSal : fInv; }
-function nome(v){ var x = TUTTE.filter(function(y){ return y[0] === v; })[0]; return x ? x[1] : v; }
-function info(v){ return TUTTE.filter(function(y){ return y[0] === v; })[0]; }
+function nome(v){ var x = TUTTE.concat(azL()).filter(function(y){ return y[0] === v; })[0]; return x ? x[1] : v; }
+function info(v){ return TUTTE.concat(azL()).filter(function(y){ return y[0] === v; })[0]; }
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var corrente = 'confronto', ultima = {sal: 'confronto', inv: 'scenari', prev: 'pip'}, fase = 'app', primaVolta = {sal: true, inv: true}, pronti = 0;
 
@@ -13302,6 +13306,7 @@ function disegnaSchede(a){
 }
 /* le schede si cambiano chiamando la dashboard, senza navigare dentro i riquadri */
 function vai(v){
+  if(/^az_/.test(v)){ if(window.__az) window.__az.apri(v.slice(3)); return; }
   if(!info(v)) v = 'confronto';
   corrente = v;
   var a = area(v); ultima[a] = v;
@@ -13489,7 +13494,7 @@ function pagine(spec){
   return '<svg viewBox="0 0 ' + (x + 2) + ' 40" height="' + Math.min(70, 40 * 1.75) + '" aria-hidden="true">' + out + '</svg>';
 }
 function disegnaIll(){
-  $('#illSolo').innerHTML = pagine(area(corrente) === 'inv' ? ['c', 'i', 'i', 'i'] : ['s', 's']);
+  $('#illSolo').innerHTML = pagine(area(aperta) === 'inv' ? ['c', 'i', 'i', 'i'] : ['s', 's']);
   $('#illComb').innerHTML = pagine(['c', 'i', 'i', 's', 's']);
   $('#illSint').innerHTML = pagine(['c', 'i', 'i', 's', 's']).replace(/height="70"/, 'height="40"');
   $('#illComp').innerHTML = pagine(['c', 'i', 'i', 'i', 's', 's', 's']).replace(/height="70"/, 'height="40"');
@@ -13499,7 +13504,9 @@ function disegnaIll(){
 /* schede native che hanno un prospetto */
 var PROSP_N = {pip: true};
 function haProsp(v){ return !NATIVE[v] || !!PROSP_N[v]; }
+var aperta = 'confronto';
 function vistaReale(){
+  try{ if(window.__az && window.__az.attivo && window.__az.attivo()) return 'az_' + window.__az.cur(); }catch(e){}
   if(NATIVE[corrente]) return PROSP_N[corrente] ? corrente : (area(corrente) === 'prev' ? 'pip' : ultimaFr[area(corrente)]);
   var a = fInv.classList.contains('on') ? 'inv' : 'sal';
   try{ var el = frame(a).contentDocument.querySelector('.view.on'), v = el ? el.id.replace(/^view-/, '') : ''; if(info(v) && area(v) === a) return v; }catch(e){}
@@ -13507,14 +13514,14 @@ function vistaReale(){
 }
 function apriProspetto(m){
   modo = m; VARIANTI = {};
-  var vr = vistaReale(); if(vr !== corrente){ vai(vr); corrente = vr; ultima[area(vr)] = vr; disegnaSchede(area(vr)); }
+  var vr = vistaReale(); aperta = vr; if(area(vr) !== 'az' && vr !== corrente){ vai(vr); corrente = vr; ultima[area(vr)] = vr; disegnaSchede(area(vr)); }
   $('#eyM').textContent = 'Genera PDF';
-  $('#soloT').textContent = 'Solo ' + nome(corrente);
+  $('#soloT').textContent = 'Solo ' + nome(aperta);
   $('#soloNome').textContent = 'Il prospetto della soluzione aperta, completo o in sintesi, con le scelte impostate.';
   disegnaIll();
-  $('#lista').innerHTML = [['Salute e protezione', SAL, 'sal'], ['Investimenti', INV, 'inv'], ['Previdenza', PREV, 'prev']].map(function(g){
+  $('#lista').innerHTML = [['Salute e protezione', SAL, 'sal'], ['Investimenti', INV, 'inv'], ['Previdenza', PREV, 'prev']].concat(azL().length ? [['Aziende', azL(), 'az']] : []).map(function(g){
     return '<div class="grp"><h4>' + g[0] + '<em data-conta="' + g[2] + '"></em></h4><div class="lst">' + g[1].filter(function(x){ return haProsp(x[0]); }).map(function(x){
-      return '<label><input type="checkbox" value="' + x[0] + '"' + (x[0] === corrente ? ' checked' : '') + '><span class="bx"></span><span>' + x[1] + '<small>' + x[2] + '</small></span></label>';
+      return '<label><input type="checkbox" value="' + x[0] + '"' + (x[0] === aperta ? ' checked' : '') + '><span class="bx"></span><span>' + x[1] + '<small>' + x[2] + '</small></span></label>';
     }).join('') + '</div></div>';
   }).join('');
   aggiornaConta();
@@ -13524,15 +13531,16 @@ function apriProspetto(m){
   setTimeout(function(){ $('#vaiCombina').focus(); }, 30);
 }
 function chiudi(){ mod.hidden = true; }
+window.__apriProspetto = apriProspetto;
 function selezionate(){ return $$('#lista input:checked').map(function(i){ return i.value; }); }
 function formato(){ var r = $('#formato input:checked'); return r ? r.value : 'sintesi'; }
 function aggiornaConta(){
-  var l = selezionate(), n = l.length, ni = l.filter(function(v){ return area(v) === 'inv'; }).length, np = l.filter(function(v){ return area(v) === 'prev'; }).length, ns = n - ni - np;
+  var l = selezionate(), n = l.length, ni = l.filter(function(v){ return area(v) === 'inv'; }).length, np = l.filter(function(v){ return area(v) === 'prev'; }).length, na = l.filter(function(v){ return area(v) === 'az'; }).length, ns = n - ni - np - na;
   $('#avanti').disabled = !n; $('#avanti').textContent = 'Avanti: dati e verifica';
   var ci = $('[data-conta="inv"]'), cs = $('[data-conta="sal"]');
   if(ci) ci.textContent = ni ? ni + (ni > 1 ? ' scelte' : ' scelta') : ''; if(cs) cs.textContent = ns ? ns + (ns > 1 ? ' scelte' : ' scelta') : '';
-  var cp = $('[data-conta="prev"]'); if(cp) cp.textContent = np ? np + (np > 1 ? ' scelte' : ' scelta') : '';
-  var pg = formato() === 'sintesi' ? 1 + (ni ? 2 : 0) + (np ? 2 : 0) + (ns ? 2 : 0) : 0;
+  var cp = $('[data-conta="prev"]'); if(cp) cp.textContent = np ? np + (np > 1 ? ' scelte' : ' scelta') : ''; var ca = $('[data-conta="az"]'); if(ca) ca.textContent = na ? na + (na > 1 ? ' scelte' : ' scelta') : '';
+  var pg = formato() === 'sintesi' ? 1 + (ni ? 2 : 0) + (np ? 2 : 0) + (ns ? 2 : 0) + (na ? 2 : 0) : 0;
   $('#riep2').innerHTML = !n ? 'Scegli almeno una soluzione' : '<b>' + n + (n > 1 ? ' soluzioni' : ' soluzione') + '</b>' + (pg ? ' · fino a ' + pg + ' pagine' : (formato() === 'spiega' ? ' · solo spiegazione' : ' · prospetti completi'));
 }
 $('#formato').addEventListener('change', aggiornaConta);
@@ -13543,7 +13551,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !mod.
 $('#vaiCombina').addEventListener('click', function(){ mostraPasso(2); });
 $('#indietro').addEventListener('click', function(){ mostraPasso(1); });
 $('#vaiCombina').addEventListener('click', function(){ percorsoSolo = false; });
-$('#soloQuesta').addEventListener('click', function(){ percorsoSolo = true; lista = [corrente]; formatoScelto = 'completo'; apriDati(); });
+$('#soloQuesta').addEventListener('click', function(){ percorsoSolo = true; lista = [aperta]; formatoScelto = 'completo'; apriDati(); });
 $('#avanti').addEventListener('click', function(){ percorsoSolo = false; lista = selezionate(); if(!lista.length) return; formatoScelto = formato(); apriDati(); });
 $('#indietro3').addEventListener('click', function(){ mostraPasso(percorsoSolo ? 1 : 2); });
 
@@ -13563,7 +13571,7 @@ var CAMPI = {
     {l: 'Quale protezione', t: 'seg', s: '#lightCtl', nomi: {decesso: 'Solo decesso', lesioni: 'Solo lesioni'}, se: function(d){ var b = d.querySelector('#covCtl .active'); return b && b.getAttribute('data-cov') === 'light'; }}]
 };
 var AVVISI = {valore: ['#view-valore #premioWarn'], oro: ['#view-oro #premioWarn'], smart: ['#view-smart #importoWarn', '#view-smart #covWarn']};
-function docDi(v){ return area(v) === 'prev' ? document : frame(area(v)).contentDocument; }
+function docDi(v){ return area(v) === 'prev' || area(v) === 'az' ? document : frame(area(v)).contentDocument; }
 function attivo(b){ return b.getAttribute('aria-pressed') === 'true' || b.classList.contains('active'); }
 function etichetta(b, c){
   var k = b.getAttribute('data-cov') || b.getAttribute('data-light');
@@ -13766,7 +13774,8 @@ function disegnaDati(){
       if(formatoScelto === 'spiega') corpo = '';
     }
     if(v === 'semplice'){ var vs = verificaSemplice(); if(vs.serve) corpo += '<div class="verif-s' + (vs.ok ? ' ok' : '') + '">' + (vs.ok ? '✓ Massimali di oggi verificati sulla polizza.' : '<b>Da verificare prima del prospetto</b><span>Integrazione (' + vs.mancano.join(', ') + '): controlla sulla polizza i massimali di oggi e la fascia d\'età alla decorrenza. Se sono diversi dalla tabella, correggili nella scheda.</span><label><input type="checkbox" data-verifica="1"> Ho verificato: i massimali di oggi sono corretti</label><button type="button" class="vai" data-vai="semplice">Correggi nella scheda →</button>') + '</div>'; }
-    if(area(v) !== 'prev' && (formatoScelto !== 'spiega' || area(v) === 'sal')) corpo += bloccoVarianti(v);
+    if(area(v) === 'az') corpo = formatoScelto === 'spiega' ? '' : '<p class="nodati">I dati si impostano nella scheda Aziende: il prospetto usa quelli inseriti lì (' + esc(riassunto(v)) + ').</p>';
+    if(area(v) !== 'prev' && area(v) !== 'az' && (formatoScelto !== 'spiega' || area(v) === 'sal')) corpo += bloccoVarianti(v);
     if(!corpo) corpo = '<p class="nodati">' + (formatoScelto === 'spiega' ? 'Nella spiegazione non servono dati: il contenuto è lo stesso per tutti i clienti.' : 'Nessun dato da inserire: i contenuti sono gli stessi per tutti i clienti.') + '</p>';
     var aperta = aperte[v] != null ? aperte[v] : lista.length <= 2;
     return '<div class="sol' + (aperta ? ' open' : '') + '" data-sol="' + v + '"><button type="button" aria-expanded="' + aperta + '"><span class="dot"></span><span class="nm">' + x[1] + '</span><span class="fr2">▾</span><span class="rs">' + esc(riassunto(v)) + '</span></button><div class="corpo">' + corpo + '<div class="avviso" data-avv="' + v + '"></div></div></div>';
@@ -13778,6 +13787,7 @@ var aperte = {};
 function campiDi(v){ var c = CAMPI[v] || []; return formatoScelto === 'spiega' ? c.filter(function(x){ return x.l === 'Versione' || x.l === 'Proposta' || /^Decorrenza/.test(x.l); }) : c; }
 /* una riga che riassume i dati, visibile anche a pannello chiuso */
 function riassunto(v){
+  if(area(v) === 'az') return window.__az ? window.__az.riassunto(v.slice(3)) : '';
   if(v === 'pip' && window.__pip) return window.__pip.riassunto();
   var d = docDi(v), out = [];
   campiDi(v).forEach(function(c){
@@ -13960,9 +13970,16 @@ var RUOLI = {
   scenari: ['Il contesto', 'Che cosa sta succedendo sui mercati e come si posiziona la gestione dei tuoi risparmi.'],
   valore: ['Far crescere un capitale', 'Un premio unico diviso tra la stabilità della Gestione Separata e il potenziale del Fondo Interno.'],
   oro: ['Mettere al sicuro la parte stabile', 'Un premio unico interamente nella Gestione Separata Euro San Giorgio, con profilo di rischio basso.'],
-  smart: ['Costruire un risparmio nel tempo', 'Un piano mensile flessibile tra Gestione Separata e Fondo Interno, con la protezione complementare scelta.']
+  smart: ['Costruire un risparmio nel tempo', 'Un piano mensile flessibile tra Gestione Separata e Fondo Interno, con la protezione complementare scelta.'],
+  az_crisi: ['Organizzare l\'impresa', 'Gli adeguati assetti chiesti dal Codice della crisi: accorgersi in tempo degli squilibri e tutelare chi amministra.'],
+  az_tfr: ['Il TFR che fa risparmiare l\'impresa', 'Contributi, Fondo di garanzia, rivalutazione e imposte che l\'impresa non paga quando i dipendenti versano il TFR in un fondo.'],
+  az_dip: ['Il TFR dei dipendenti', 'Quanto vale alla pensione il TFR versato in una forma di previdenza complementare, rispetto a lasciarlo in azienda.'],
+  az_tfm: ['Il fine mandato degli amministratori', 'Un accantonamento deducibile per la società, tassato separatamente per l\'amministratore.'],
+  az_keyman: ['Proteggere l\'impresa dalle persone chiave', 'Un capitale all\'impresa se viene a mancare chi la fa girare.'],
+  az_salute: ['La salute di chi guida l\'impresa', 'Coperture sanitarie e di protezione a carico dell\'impresa.']
 };
 function chiave(v){
+  if(area(v) === 'az') return window.__az ? window.__az.chiave(v.slice(3)) : [];
   if(v === 'pip' && window.__pip) return window.__pip.chiave();
   var d = docDi(v), out = [];
   (CAMPI[v] || []).forEach(function(c){
@@ -13978,6 +13995,7 @@ function chiave(v){
   return out.filter(Boolean);
 }
 function cifreDi(v){
+  if(area(v) === 'az') return null;
   if(v === 'pip') return window.__pip ? window.__pip.cifre() : null;
   try{ var w = frame(area(v)).contentWindow; return area(v) === 'sal' ? (w.__salCifre ? w.__salCifre(v) : null) : (w.__invCifre ? w.__invCifre(v) : null); }catch(e){ return null; }
 }
@@ -14006,13 +14024,14 @@ function pianoInCifre(l){
 /* versione della copertura scelta nella scheda (per la sola spiegazione) */
 function versioneDi(v){ var sel = {persempre: '#psVer', peramore: '#paVer'}[v]; if(!sel) return ''; try{ var b = fSal.contentDocument.querySelector(sel + ' [aria-pressed="true"]'); return b ? ' ' + b.textContent.trim() : ''; }catch(e){ return ''; } }
 function intro(l, cliente, spie){
-  var prot = l.filter(function(v){ return area(v) === 'sal' && v !== 'confronto'; }), inv = l.filter(function(v){ return area(v) === 'inv' && v !== 'scenari' || area(v) === 'prev'; });
+  var prot = l.filter(function(v){ return area(v) === 'sal' && v !== 'confronto'; }), inv = l.filter(function(v){ return area(v) === 'inv' && v !== 'scenari' || area(v) === 'prev'; }), azi = l.filter(function(v){ return area(v) === 'az'; });
   var parti = [];
+  if(azi.length) parti.push((azi.length > 1 ? azi.length + ' temi' : 'un tema') + ' per la tua impresa');
   if(prot.length) parti.push((prot.length > 1 ? prot.length + ' soluzioni' : 'una soluzione') + ' per proteggere te e la tua famiglia');
   if(inv.length) parti.push((inv.length > 1 ? prot.length ? inv.length + ' per' : inv.length + ' soluzioni per' : prot.length ? 'una per' : 'una soluzione per') + ' far crescere i risparmi');
   var lead = spie ? 'Una guida alle soluzioni di cui abbiamo parlato: per ciascuna, il bisogno a cui risponde e come funziona. Gli importi si definiscono insieme, nel preventivo.' : 'Abbiamo costruito insieme un piano ' + (parti.length ? 'con ' + parti.join(' e ') : 'su misura') + '. ' +
     (prot.length && inv.length ? 'Le due parti lavorano insieme: la protezione mette al riparo il reddito e il patrimonio dagli imprevisti, il risparmio lo fa crescere nel tempo, così che un evento inatteso non costringa a interrompere i progetti.' :
-     (prot.length ? 'Ogni soluzione copre un rischio diverso: insieme mettono al riparo reddito, patrimonio e salute.' : 'Le soluzioni si completano: stabilità e potenziale di crescita, con la flessibilità di adattarsi nel tempo.'));
+     (prot.length ? 'Ogni soluzione copre un rischio diverso: insieme mettono al riparo reddito, patrimonio e salute.' : (inv.length ? 'Le soluzioni si completano: stabilità e potenziale di crescita, con la flessibilità di adattarsi nel tempo.' : 'Ogni tema guarda a un aspetto diverso dell\'impresa: organizzazione, costi, fisco e persone chiave.')));
   function scheda(v, i){
     var x = info(v), r = RUOLI[v] || ['', ''], k = spie ? [] : chiave(v);
     var nv = v === 'semplice' ? (function(){ try{ return fSal.contentWindow.__smElenco().length; }catch(e){ return 0; } })() : (VARIANTI[v] || []).length;
@@ -14020,12 +14039,12 @@ function intro(l, cliente, spie){
     return '<div class="ic"><div class="in">' + (i + 1) + '</div><div><div class="ir">' + r[0] + '</div><h3>' + x[1] + (spie ? versioneDi(v) : '') + '</h3><p>' + r[1] + '</p>' +
       (k.length ? '<div class="ik">' + k.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
   }
-  var gS = l.filter(function(v){ return area(v) === 'sal'; }), gI = l.filter(function(v){ return area(v) === 'inv' || area(v) === 'prev'; }), n = 0;
+  var gS = l.filter(function(v){ return area(v) === 'sal'; }), gI = l.filter(function(v){ return area(v) === 'inv' || area(v) === 'prev'; }), gA = l.filter(function(v){ return area(v) === 'az'; }), n = 0;
   var col = function(t, g){ if(!g.length) return ''; var h = '<div class="icol"><div class="it2">' + t + '</div>' + g.map(function(v){ return scheda(v, n++); }).join('') + '</div>'; return h; };
   return '<section class="intro"><div class="ii"><div class="ih"><div><div class="ey2">' + (spie ? 'Le soluzioni di cui abbiamo parlato' : 'Il piano pensato per te') + '</div><h2>' + (cliente ? esc(cliente) + ', ecco' : 'Ecco') + (spie ? ' come <em>funzionano</em>' : ' il tuo <em>piano</em>') + '</h2></div></div>' +
     '<p class="lead2">' + lead + '</p>' +
     (spie ? '' : pianoInCifre(l)) +
-    '<div class="igr' + (gS.length && gI.length ? ' due' : '') + '">' + col(gI.some(function(v){ return area(v) === 'prev'; }) ? (gI.length > 1 ? 'Risparmio e previdenza' : 'Previdenza') : 'Investimenti e risparmio', gI) + col('Salute e protezione', gS) + '</div></div>' +
+    '<div class="igr' + ((gS.length ? 1 : 0) + (gI.length ? 1 : 0) + (gA.length ? 1 : 0) > 1 ? ' due' : '') + '">' + col(gI.some(function(v){ return area(v) === 'prev'; }) ? (gI.length > 1 ? 'Risparmio e previdenza' : 'Previdenza') : 'Investimenti e risparmio', gI) + col('Salute e protezione', gS) + col('La tua impresa', gA) + '</div></div>' +
     '<p class="inota">Nelle pagine che seguono trovi il dettaglio di ogni soluzione con le scelte fatte durante l\'incontro. Documento illustrativo, non contrattuale: fanno fede set informativo, KID e DIP di ciascun prodotto.</p></section>';
 }
 /* compone le parti: {ordine, parti:[{a, html}], copertina} */
@@ -14038,6 +14057,7 @@ function componiParti(){
     var comp = formatoScelto !== 'sintesi', spie = formatoScelto === 'spiega';
     var inv = lista.filter(function(v){ return area(v) === 'inv'; }), sal = lista.filter(function(v){ return area(v) === 'sal'; }), prev = lista.filter(function(v){ return area(v) === 'prev' && v === 'pip' && window.__pip; });
     var datiP = prev.map(function(){ return window.__pip.sintesi(comp, spie); });
+    var azi = lista.filter(function(v){ return area(v) === 'az'; }), datiA = window.__az && window.__az.sintesi ? azi.map(function(v){ return window.__az.sintesi(v.slice(3), comp, spie); }) : [];
     var conta = function(v){ return (VARIANTI[v] || []).length; };
     var dati = [];
     inv.forEach(function(v){
@@ -14062,9 +14082,9 @@ function componiParti(){
       else if(cols){ var h = ''; try{ h = ws.__salSheets[v](); }catch(e){} h = sezioniVarianti(h, (VARIANTI[v] || []).map(function(x){ return x.html || ''; }), cols); salD.push({v: v, html: '<div class="sh-sec"><h3>Le proposte a confronto</h3><div class="c">' + tabConfrontoShell(cols) + '</div></div>' + h, nome: nome(v)}); }
       else salD.push(v);
     });
-    var html = fSal.contentWindow.__salMix(dati, salD, cliente, {completo: comp, spiega: spie, zoom: zoomScelto, prev: datiP});
+    var html = fSal.contentWindow.__salMix(dati, salD, cliente, {completo: comp, spiega: spie, zoom: zoomScelto, prev: datiP, az: datiA});
     if(html){ html = '<div class="sheet">' + html + '</div>'; /* stesso formato A4 pieno della copertina anche su Safari */ }
-    return {ordine: inv.concat(prev, sal), parti: html ? [{a: 'sal', html: html}] : [], copertina: $('#copertina').checked, cliente: cliente, spiega: spie, etichetta: (spie ? 'Guida - ' : '') + (lista.length === 1 ? nome(lista[0]) : 'Proposta')};
+    return {ordine: inv.concat(prev, sal, azi), parti: html ? [{a: 'sal', html: html}] : [], copertina: $('#copertina').checked, cliente: cliente, spiega: spie, etichetta: (spie ? 'Guida - ' : '') + (lista.length === 1 ? nome(lista[0]) : 'Proposta')};
   }
   var parti = [];
   lista.forEach(function(v){
@@ -15002,8 +15022,9 @@ var VISTE = [['crisi', 'Crisi d\'impresa'], ['tfr', 'TFR: vantaggio impresa'], [
 var cur = 'crisi', attivo = false, prima = null;
 var box = $('#az'), pbar = $('#azPbar');
 (function(){ var az = $('#azioni'); if(!az || $('#azAz')) return; var d = document.createElement('div'); d.className = 'azioni'; d.id = 'azAz';
-  d.innerHTML = '<button type="button" class="azione" data-az-a="presenta" aria-label="Presenta a tutto schermo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Presenta</span></button>';
-  az.parentNode.insertBefore(d, az); d.addEventListener('click', function(){ presenta(); }); })();
+  d.innerHTML = '<button type="button" class="azione" data-az-a="presenta" aria-label="Presenta a tutto schermo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Presenta</span></button>' +
+    '<button type="button" class="azione" data-az-a="pdf" aria-label="Genera il prospetto in PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg><span>Genera PDF</span></button>';
+  az.parentNode.insertBefore(d, az); d.addEventListener('click', function(e){ var b = e.target.closest('[data-az-a]'); if(!b) return; if(b.getAttribute('data-az-a') === 'pdf'){ if(window.__apriProspetto) window.__apriProspetto('pdf'); } else presenta(); }); })();
 var presAz = false;
 function barra(){ pbar.innerHTML = VISTE.map(function(x){ return '<button type="button" data-azp="' + x[0] + '"' + (x[0] === cur ? ' aria-current="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '<button type="button" class="az-esci" data-azp="esci">Esci</button>'; }
 function presenta(){ presAz = true; document.body.classList.add('az-pres'); barra(); try{ var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if(r && r.catch) r.catch(function(){}); }catch(e){} }
@@ -15266,7 +15287,84 @@ box.addEventListener('input', function(e){
   if(cur === 'keyman' && k){ K[k] = Math.max(0, +t.value || 0); o = $('[data-azo="' + k + '"]', box); if(o) o.textContent = String(K[k]).replace('.', ',') + (K[k] === 1 ? ' anno' : ' anni'); rKey(); return; }
   if(cur === 'tfm' && k){ M[k] = +t.value || 0; o = $('[data-azo="' + k + '"]', box); if(o) o.textContent = FMT[k](M[k]); rTfm(); }
 });
-window.__az = {apri: apri, chiudi: chiudi, viste: VISTE, calcImpresa: calcImpresa, calcDip: calcDip, I: I, D: D};
+/* ---------- prospetto: le schede Aziende nel PDF di Consulenza ---------- */
+var TAG = {crisi: 'Codice della crisi e adeguati assetti', tfr: 'Il risparmio dell\'impresa sul TFR', dip: 'Il TFR del dipendente: azienda o fondo', tfm: 'Trattamento di fine mandato', keyman: 'Protezione delle persone chiave', salute: 'Coperture per chi guida l\'impresa'};
+var NOMI = {crisi: 'Crisi d\'impresa', tfr: 'TFR: vantaggio impresa', dip: 'TFR: vantaggio dipendente', tfm: 'TFM amministratori', keyman: 'Key man', salute: 'Salute d\'impresa'};
+function aliq(x){ return x === 24 ? 'IRES 24%' : 'IRPEF ' + x + '%'; }
+function keyTot(){ return Math.round((K.utile * K.anni + K.sost + K.debiti) / 5000) * 5000; }
+function anniK(v){ return String(v).replace('.', ',') + (v === 1 ? ' anno' : ' anni'); }
+function azRiass(v){
+  if(v === 'tfr') return FMT.n(I.n) + ' · ' + eu(I.ral) + ' di retribuzione media · ' + I.anni + ' anni';
+  if(v === 'dip') return D.eta + ' anni, pensione a ' + D.etaP + ' · ' + eu(D.ral) + ' · fondo al ' + pc(D.rf);
+  if(v === 'tfm') return eu(M.acc) + ' l\'anno · mandato di ' + FMT.mand(M.mand) + ' · ' + aliq(M.ires);
+  if(v === 'keyman') return 'Capitale da assicurare circa ' + eu(keyTot());
+  return TAG[v];
+}
+function azChiave(v){
+  if(v === 'tfr'){ var c = calcImpresa(); return [FMT.n(I.n), eu(c.tot.all) + ' in ' + I.anni + ' anni']; }
+  if(v === 'dip'){ var d = calcDip(); return ['TFR netto nel fondo ' + eu(d.fo), (d.diff >= 0 ? '+' : '') + eu(d.diff) + ' rispetto all\'azienda']; }
+  if(v === 'tfm') return [eu(M.acc) + ' l\'anno', eu(M.acc * M.ires / 100) + ' di imposte in meno l\'anno'];
+  if(v === 'keyman') return ['Capitale circa ' + eu(keyTot())];
+  return [];
+}
+var NOTA_N = 'Sintesi illustrativa delle norme, non una consulenza legale o fiscale: per il caso concreto fanno fede i testi di legge e il parere del commercialista o del legale dell\'impresa.';
+function azSintesi(v, comp, spie){
+  var S = [];
+  if(v === 'crisi'){
+    S.push({t: 'L\'obbligo', p: 1, parti: [['testo', 'Il Codice della crisi d\'impresa e dell\'insolvenza (D.Lgs. 14/2019) impone all\'imprenditore di istituire un assetto organizzativo, amministrativo e contabile adeguato alla natura e alle dimensioni dell\'impresa (art. 2086 del codice civile). Lo scopo è rilevare con sufficiente tempestività gli squilibri patrimoniali o economico-finanziari, verificare la sostenibilità dei debiti e le prospettive di continuità aziendale.']]});
+    S.push({t: 'Lo standard minimo per le PMI', p: 1, parti: [['punti', [['Bilanci infrannuali', 'Situazioni di periodo, mensili o al massimo trimestrali, complete del calcolo delle imposte.'], ['Budget previsionali', 'Previsioni mensili o al massimo trimestrali di ricavi, costi e investimenti.'], ['Cash flow periodici', 'Flussi di cassa mensili o al massimo trimestrali: quanto entra, quanto esce, quando.'], ['Scostamenti', 'Il confronto costante tra dati previsionali e consuntivi, per correggere in tempo.'], ['Analisi dei costi', 'Dove si spende, quanto rende ogni voce, che cosa si può ridurre.'], ['MOL e PFN sotto controllo', 'Monitoraggio continuo del Margine Operativo Lordo e della Posizione Finanziaria Netta.']]]]});
+    S.push({t: 'I rischi per chi non si adegua', p: 1, parti: [['punti', [['Responsabilità degli amministratori (art. 378 del Codice)', 'Gli amministratori rispondono verso i creditori sociali per l\'inosservanza degli obblighi di conservazione dell\'integrità del patrimonio sociale, quando il patrimonio non basta a soddisfarli; con l\'art. 2486 del codice civile il danno si presume pari alla differenza tra i patrimoni netti.'], ['Segnalazioni dei creditori pubblici (art. 25-novies)', 'INPS, INAIL, Agenzia delle Entrate e Agenzia delle Entrate-Riscossione segnalano all\'impresa i debiti oltre le soglie previste e la invitano, se ne ricorrono i presupposti, alla composizione negoziata della crisi.']]]]});
+    S.push({t: 'Il primo passo', p: 2, parti: [['testo', 'Una situazione patrimoniale chiara e un piano per i flussi di cassa: è anche da qui che parte la nostra consulenza all\'impresa.'], ['nota', NOTA_N]]});
+  }
+  if(v === 'tfr'){
+    var c = calcImpresa(), A = I.anni, eq = c.tot.all / A / c.tfrUno, ul = c.righe[0], f = c.righe[A - 1];
+    var vant = [['Meno tasse', 'Il 6% del TFR versato a una forma di previdenza complementare si deduce dal reddito d\'impresa.'], ['Meno contributi', 'Sul TFR versato al fondo si paga lo 0,28% della retribuzione in meno di contributi.'], ['Niente Fondo di garanzia', 'Non è più dovuto il contributo dello 0,20% al Fondo di garanzia del TFR.'], ['Niente rivalutazione', 'La rivalutazione annua del TFR, legata all\'inflazione, non è più a carico dell\'azienda.'], ['Gestione più semplice', 'Flussi certi e mensili: nessun accantonamento, anticipazione, rivalutazione o liquidazione da gestire, meno debiti verso i dipendenti in bilancio.']];
+    if(spie){
+      S.push({t: 'In breve', p: 1, parti: [['testo', 'Quando i dipendenti di un\'azienda fino a 49 addetti versano il TFR in una forma di previdenza complementare, l\'impresa risparmia ogni anno su contributi, Fondo di garanzia, rivalutazione e imposte.']]});
+      S.push({t: 'I 5 vantaggi per il titolare', p: 1, parti: [['punti', vant]]});
+    } else {
+      S.push({t: 'Le scelte', p: 1, parti: [['cifre', [['Dipendenti che versano il TFR', String(I.n), 'impresa con meno di 50 addetti'], ['Retribuzione lorda media', eu(I.ral), 'crescita ' + pc(I.g) + ' l\'anno'], ['Orizzonte', A + ' anni', 'inflazione attesa ' + pc(I.infl)], ['Imposte sul reddito d\'impresa', aliq(I.ires), I.ires === 24 ? 'società di capitali' : 'ditta individuale o società di persone']]]]});
+      S.push({t: 'Il risparmio dell\'impresa', p: 1, parti: [['two', [['tab', [['In ' + A + ' anni', eu(c.tot.all)], ['In media ogni anno', eu(c.tot.all / A)], ['Pari al TFR annuo di', eq >= 1 ? 'circa ' + String(Math.round(eq * 10) / 10).replace('.', ',') + ' dipendenti' : 'meno di un dipendente']]]], [['tab', [['Rivalutazione non dovuta', eu(c.tot.riv)], ['Imposte risparmiate (deduzione del 6%)', eu(c.tot.tax)], ['Contributi in meno (0,28%)', eu(c.tot.on)], ['Fondo di garanzia (0,20%)', eu(c.tot.fg)]]]]]]});
+      if(comp){
+        S.push({t: 'Anno per anno', p: 2, parti: [['tab', c.righe.map(function(x){ return [String(x.anno), eu(x.all)]; })]]});
+        S.push({t: 'Per ogni dipendente', p: 2, parti: [['tab', [['TFR del primo anno', eu(ul.uno.T)], ['Deduzione extra (6% del TFR)', eu(ul.uno.T * 0.06)], ['Risparmio il primo anno', eu(ul.uno.on + ul.uno.fg + ul.uno.tax)], ['Risparmio nell\'anno ' + f.anno, eu(f.uno.on + f.uno.fg + f.uno.tax + f.uno.riv)]]]]});
+      }
+      S.push({t: 'I 5 vantaggi per il titolare', p: 2, parti: [['punti', vant]]});
+    }
+    S.push({t: 'Le ipotesi', p: 2, parti: [['nota', 'Simulazione illustrativa. TFR pari al 6,91% della retribuzione lorda. La rivalutazione che l\'azienda non deve più è calcolata sul TFR che sarebbe rimasto in azienda (1,5% più il 75% dell\'inflazione), al netto dell\'imposta del 17%. La deduzione del 6% vale per le imprese con meno di 50 dipendenti: il risparmio è la deduzione per l\'aliquota d\'imposta indicata. Nel regime forfettario la deduzione non dà risparmio d\'imposta. Il TFR maturato prima dell\'adesione resta in azienda.']]});
+  }
+  if(v === 'dip'){
+    var d = calcDip();
+    S.push({t: 'Gli ingredienti', p: 1, parti: [['tab', [['Rendimento del TFR in azienda', '1,9% medio negli ultimi 10 anni (1,5% più il 75% dell\'inflazione)'], ['Rendimento dei PIP', '5,5% medio a 10 anni, 7,2% le linee azionarie'], ['Tassazione del TFR in azienda', 'dal 23%, tassazione separata sugli scaglioni IRPEF'], ['Tassazione nella previdenza complementare', 'dal 15% al 9% con gli anni di iscrizione']]], ['nota', 'Fonte: COVIP, dati a giugno 2022. I rendimenti passati non sono indicativi di quelli futuri.']]});
+    if(!spie){
+      S.push({t: 'Le scelte', p: 1, parti: [['cifre', [['Età oggi', D.eta + ' anni', 'pensione a ' + D.etaP + ' anni'], ['Retribuzione lorda', eu(D.ral), 'crescita ' + pc(D.g) + ' l\'anno'], ['Inflazione attesa', pc(D.infl), 'per la rivalutazione in azienda'], ['Rendimento ipotetico del fondo', pc(D.rf), 'netto, non garantito']]]]});
+      S.push({t: 'Alla pensione, fra ' + d.n + ' anni', p: 1, parti: [['tab', [['TFR versato', eu(d.somma)], ['Lasciato in azienda, netto', eu(d.az)], ['Nel fondo pensione, netto', eu(d.fo)], ['Differenza', (d.diff >= 0 ? '+ ' : '') + eu(d.diff) + ' (' + (d.perc >= 0 ? '+' : '') + pc(d.perc, 0) + ')'], ['Tassa sul TFR in azienda', pc(d.aliqAz * 100)], ['Tassa nel fondo', pc(d.aliqF * 100)]]]]});
+      S.push({t: 'Le ipotesi', p: 2, parti: [['nota', 'Simulazione illustrativa. TFR pari al 6,91% della retribuzione lorda. In azienda: rivalutazione all\'' + pc(d.r * 100, 2) + ' l\'anno con imposta del 17%, tassazione separata all\'aliquota media IRPEF. Nel fondo: rendimento netto ipotetico del ' + pc(D.rf) + ', prestazione tassata dal 15% al 9%. Non considera anticipazioni, riscatti né la prestazione in rendita.']]});
+    } else S.push({t: 'Perché conviene iscriversi presto', p: 1, parti: [['testo', 'Il TFR investito in una forma di previdenza complementare sfrutta i rendimenti dei mercati finanziari, e prima ci si iscrive, minore è la tassazione finale.']]});
+  }
+  if(v === 'tfm'){
+    var tax = M.acc * M.ires / 100;
+    S.push({t: 'I due requisiti', p: 1, parti: [['punti', [['Statuto', 'La facoltà di riconoscere il TFM deve risultare dallo Statuto societario.'], ['Delibera', 'Il TFM deve essere deliberato dall\'Assemblea dei Soci prima della nomina dell\'Amministratore, con un atto con data certa.']]]]});
+    S.push({t: 'I vantaggi', p: 1, parti: [['punti', [['Per l\'amministratore', 'Tassazione separata se il diritto al TFM risulta da un atto con data certa precedente all\'inizio del rapporto: a fine mandato la società eroga l\'indennità al netto della ritenuta d\'acconto del 20%. Senza atto con data certa la tassazione è ordinaria.'], ['Per la società', 'Le somme accantonate ogni anno per il TFM sono un costo che riduce il reddito imponibile.']]]]});
+    if(!spie) S.push({t: 'Il risparmio della società', p: 1, parti: [['tab', [['Accantonamento annuo', eu(M.acc)], ['Durata del mandato', FMT.mand(M.mand)], ['Imposte sul reddito', aliq(M.ires)], ['Imposte risparmiate ogni anno', eu(tax)], ['In ' + FMT.mand(M.mand), eu(tax * M.mand)], ['TFM accumulato a fine mandato', eu(M.acc * M.mand)]]]]});
+    S.push({t: 'Da verificare', p: 2, parti: [['nota', 'Sintesi illustrativa: le condizioni di deducibilità e di tassazione vanno verificate con il commercialista della società.']]});
+  }
+  if(v === 'keyman'){
+    S.push({t: 'Che cos\'è', p: 1, parti: [['punti', [['Chi è assicurato', 'La persona chiave: il titolare, un socio, il direttore commerciale, il tecnico che nessun altro sa sostituire. Contraente e beneficiaria è l\'impresa, che paga il premio.'], ['Che cosa copre', 'Il decesso e, se previsto, l\'invalidità della persona chiave: il capitale va all\'azienda, non alla famiglia.'], ['A che cosa serve', 'Ricavi persi nel periodo di transizione, ricerca e formazione di un sostituto, rassicurare banche e fornitori, liquidare le quote agli eredi.']]]]});
+    if(!spie) S.push({t: 'Quanto capitale serve', p: 1, parti: [['tab', [['Margine perso nella transizione (' + eu(K.utile) + ' per ' + anniK(K.anni) + ')', eu(K.utile * K.anni)], ['Costi di ricerca e formazione del sostituto', eu(K.sost)], ['Debiti da mettere al sicuro', eu(K.debiti)], ['Capitale da assicurare, circa', eu(keyTot())]]], ['nota', 'Stima illustrativa del capitale da assicurare, non un preventivo: il capitale assicurabile e il premio dipendono dalla valutazione dell\'assicuratore.']]});
+    S.push({t: 'Il fisco', p: 2, parti: [['punti', [['Il capitale', 'Il capitale incassato dall\'impresa è un componente positivo del reddito d\'impresa, quindi tassato.'], ['I premi', 'La deducibilità dei premi è discussa: l\'Agenzia delle Entrate la contesta spesso e la giurisprudenza è divisa. Va valutata con il commercialista prima di dedurli.']]]]});
+    S.push({t: 'La soluzione', p: 2, parti: [['testo', 'Una protezione caso morte: un capitale certo se viene a mancare la persona assicurata. Le condizioni per un\'impresa contraente vanno verificate sulla documentazione del prodotto.']]});
+  }
+  if(v === 'salute'){
+    S.push({t: 'Il patrimonio più importante', p: 1, parti: [['testo', 'L\'amministratore è il patrimonio più importante dell\'azienda. Tutelarne la salute è una scelta strategica, con prestazioni sanitarie rapide ed eseguite nei migliori centri medici.']]});
+    S.push({t: 'A carico dell\'impresa', p: 1, parti: [['punti', [['Polizze sanitarie', 'L\'impresa può farsi carico della polizza sanitaria per chi la guida e per i collaboratori.'], ['Infortuni, morte, non autosufficienza', 'Le polizze a carico dell\'impresa per infortuni, caso morte e non autosufficienza (Long Term Care) sono anche deducibili.']]]]});
+    S.push({t: 'Le nostre soluzioni', p: 1, parti: [['punti', [['WSalute', 'Polizza sanitaria: ricoveri, diagnostica ad alta specializzazione, visite ed esami, second opinion, check up di prevenzione e teleconsulto.'], ['Semplice', 'Lesioni e malattia: indennizzi per infortuni e malattia.'], ['PerSempre', 'Long Term Care: una rendita mensile vitalizia se si perde l\'autosufficienza.'], ['PerAmore', 'Caso morte: un capitale ai beneficiari, per proteggere l\'impresa e la famiglia.']]], ['nota', 'La deducibilità dipende dal tipo di polizza, dai beneficiari e dalla forma dell\'impresa: va verificata con il commercialista.']]});
+  }
+  return {v: 'az_' + v, nome: NOMI[v], tag: TAG[v], sezioni: S};
+}
+window.__az = {apri: apri, chiudi: chiudi, viste: VISTE, calcImpresa: calcImpresa, calcDip: calcDip, I: I, D: D,
+  attivo: function(){ return attivo; }, cur: function(){ return cur; }, tag: function(v){ return TAG[v] || ''; },
+  sintesi: azSintesi, riassunto: azRiass, chiave: azChiave};
 })();
 </script>
 
