@@ -14223,6 +14223,7 @@ function monta(fr, doc, anteprima, poi){
 }
 var attesaAnte = null;
 function aggiornaAnteprima(){
+  if(typeof prontoIpad !== 'undefined' && prontoIpad) ripristinaFinale();
   clearTimeout(attesaAnte);
   $('#anteStato').textContent = 'Aggiorno…';
   attesaAnte = setTimeout(function(){
@@ -14244,7 +14245,74 @@ $('#finale').addEventListener('click', function(e){
   var vs = verificaSemplice();
   if(vs.serve && !vs.ok){ e.stopImmediatePropagation(); $('#stato3').textContent = 'Prima di generare il prospetto verifica i massimali di oggi della polizza Semplice (' + vs.mancano.join(', ') + ').'; aperte.semplice = true; disegnaDati(); var bx = $('[data-sol="semplice"] .verif-s'); if(bx) bx.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
 }, true);
+/* iPad: il prospetto diventa un file PDF e si condivide, così iPadOS chiede in che cartella salvarlo (Salva su File) */
+var IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || /[?&]ipad=1/.test(location.search);
+var IPAD_PDF = IPAD, prontoIpad = null;
+var H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function libreria(src, gia){ return new Promise(function(res, rej){ if(gia()) return res(); var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function attendiCaratteri(dd){ return dd.fonts && dd.fonts.ready ? Promise.race([dd.fonts.ready, new Promise(function(r){ setTimeout(r, 2500); })]) : Promise.resolve(); }
+function rasterizza(d, st){
+  var pdf = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', compress: true}), n = 0;
+  var tot = $$('.cv, .intro', d).length + $$('.host', d).reduce(function(t, h){ return t + h.shadowRoot.querySelectorAll('.pg, .psheet').length; }, 0);
+  function foto(el){
+    st.textContent = 'Preparo il PDF… pagina ' + (n + 1) + ' di ' + tot;
+    return window.html2canvas(el, {scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff'}).then(function(c){
+      if(n) pdf.addPage('a4', 'p');
+      pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297); n++;
+    });
+  }
+  var catena = Promise.resolve();
+  $$('.cv, .intro', d).forEach(function(el){ catena = catena.then(function(){ return foto(el); }); });
+  $$('.host', d).forEach(function(h){
+    catena = catena.then(function(){
+      /* il contenuto di ogni parte si copia, senza shadow DOM, in una pagina d'appoggio da fotografare */
+      var fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+      fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0';
+      document.body.appendChild(fr);
+      return new Promise(function(res){
+        fr.onload = function(){ res(); };
+        fr.srcdoc = '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">' + LINK + '<style>html,body{margin:0!important;padding:0!important;background:#fff}</style></head><body>' + h.shadowRoot.innerHTML.replace(/:host/g, ':root') + '</body></html>';
+      }).then(function(){ return attendiCaratteri(fr.contentDocument); }).then(function(){
+        var c2 = Promise.resolve();
+        $$('.pg, .psheet', fr.contentDocument).forEach(function(el){ c2 = c2.then(function(){ return foto(el); }); });
+        return c2;
+      }).then(function(){ fr.remove(); }, function(e){ fr.remove(); throw e; });
+    });
+  });
+  return catena.then(function(){ if(!n) throw new Error('vuoto'); return pdf.output('blob'); });
+}
+function ripristinaFinale(){ prontoIpad = null; $('#finale').innerHTML = ICO_D + 'Salva il PDF'; }
+function dopoSalva(){ ripristinaFinale(); $('#stato3').textContent = ''; chiudi(); }
+function scarica(f){ var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); dopoSalva(); }
+function condividi(f){
+  if(navigator.canShare && navigator.canShare({files: [f]})){
+    navigator.share({files: [f]}).then(dopoSalva, function(e){ if(e && e.name === 'AbortError') return; scarica(f); });
+  } else scarica(f);
+}
+function salvaIpad(){
+  if(prontoIpad){ condividi(prontoIpad); return; }
+  if(inCorso) return;
+  inCorso = true;
+  var st = $('#stato3'); st.textContent = 'Preparo il PDF…';
+  var doc; try{ doc = componiParti(); }catch(e){ doc = null; }
+  if(!doc || !doc.parti.length){ st.textContent = 'Non sono riuscito a comporre il prospetto: riprova.'; inCorso = false; return; }
+  var titolo = ('Prospetto - ' + doc.etichetta + (doc.cliente ? ' - ' + doc.cliente : '') + ' - ' + new Date().toISOString().slice(0, 10)).replace(/\s*:\s*/g, ' - ').replace(/[\\/*?"<>|]+/g, '-');
+  Promise.all([libreria(H2C, function(){ return !!window.html2canvas; }), libreria(JSPDF, function(){ return !!window.jspdf; })]).then(function(){
+    return new Promise(function(res){
+      monta(fPrint, doc, false, function(d){ var fatto = false, una = function(){ if(!fatto){ fatto = true; res(d); } }; setTimeout(una, 3000); attendiCaratteri(d).then(una, una); });
+    });
+  }).then(function(d){ try{ if(d.__perStampa) d.__perStampa(); }catch(e){} return rasterizza(d, st); }).then(function(blob){
+    inCorso = false;
+    prontoIpad = new File([blob], titolo + '.pdf', {type: 'application/pdf'});
+    $('#finale').innerHTML = ICO_D + 'Scegli dove salvarlo';
+    st.textContent = 'PDF pronto: tocca «Scegli dove salvarlo», poi «Salva su File» e scegli la cartella.';
+  }, function(){
+    inCorso = false; IPAD_PDF = false;
+    st.textContent = 'Non riesco a creare il file (serve la connessione): tocca di nuovo «Salva il PDF» per usare la stampa.';
+  });
+}
 $('#finale').addEventListener('click', function(){
+  if(IPAD_PDF){ salvaIpad(); return; }
   if(inCorso) return;
   inCorso = true;
   $('#stato3').textContent = 'Nella finestra che si apre scegli «Salva come PDF».';
