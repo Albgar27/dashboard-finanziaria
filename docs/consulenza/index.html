@@ -8312,7 +8312,7 @@ html.scuro #view-smart #andamento-fi{border-top:1px solid rgba(255,236,210,.16)}
  &lt;/div&gt;
  &lt;div class=&quot;grid-2&quot;&gt;
   &lt;ul class=&quot;tl&quot;&gt;
-   &lt;li&gt;&lt;h5&gt;Sottoscrizione&lt;/h5&gt;&lt;p&gt;Premio unico iniziale da 5.000 €. Si sceglie una delle due combinazioni di investimento.&lt;/p&gt;&lt;/li&gt;
+   &lt;li&gt;&lt;h5&gt;Sottoscrizione&lt;/h5&gt;&lt;p&gt;Premio unico iniziale di almeno 5.000 €. Si sceglie una delle due combinazioni di investimento.&lt;/p&gt;&lt;/li&gt;
    &lt;li&gt;&lt;h5&gt;Dopo 1 anno&lt;/h5&gt;&lt;p&gt;Diventa possibile modificare la combinazione scelta, adattandola all&#x27;evoluzione delle proprie esigenze, e chiedere il riscatto, totale o parziale.&lt;/p&gt;&lt;/li&gt;
    &lt;li&gt;&lt;h5&gt;Primi 10 anni&lt;/h5&gt;&lt;p&gt;Possibilità di versamenti aggiuntivi a partire da 5.000 €. In caso di decesso dell&#x27;Assicurato è garantita la restituzione di un importo pari almeno alla somma dei premi investiti.&lt;/p&gt;&lt;/li&gt;
    &lt;li&gt;&lt;h5&gt;Oltre il decimo anno&lt;/h5&gt;&lt;p&gt;L&#x27;investimento prosegue; la garanzia caso morte legata ai premi investiti opera nei primi 10 anni dalla sottoscrizione.&lt;/p&gt;&lt;/li&gt;
@@ -12247,12 +12247,62 @@ function __spiegaDi(root){
   return out;
 }
 
- window.__invSpiega = function(v){
-   riempi();
-   var r = document.getElementById(&#x27;view-&#x27; + v); if(!r) return null;
-   var h1 = r.querySelector(&#x27;header.hero h1&#x27;), tag = r.querySelector(&#x27;.hero-tag&#x27;);
-   var t = function(e){ return e ? e.textContent.replace(/\s+/g, &#x27; &#x27;).trim() : &#x27;&#x27;; };
-   return {v: v, nome: t(h1) || r.getAttribute(&#x27;data-titolo&#x27;), tag: t(tag).replace(/\.$/, &#x27;&#x27;), sezioni: __spiegaDi(r)};
+ /* combinazioni e Percorsi: nella versione &quot;solo spiegazione&quot; si sceglie quale illustrare */
+ function __allTx(e){ if(!e) return &#x27;&#x27;; var c = e.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll(&#x27;small,span,br&#x27;), function(b){ b.parentNode.removeChild(b); }); return c.textContent.replace(/\s+/g, &#x27; &#x27;).trim(); }
+ function __allT(e){ return e ? e.textContent.replace(/\s+/g, &#x27; &#x27;).trim() : &#x27;&#x27;; }
+ function __espandi(d){ return String(d || &#x27;&#x27;).replace(/\bGS\b/g, &#x27;Gestione Separata&#x27;).replace(/\bFI\b/g, &#x27;Fondo Interno&#x27;).replace(/\s*·\s*/g, &#x27;, &#x27;); }
+ window.__invAllocazioni = function(v){
+ var r = document.getElementById(&#x27;view-&#x27; + v); if(!r) return null;
+ if(v === &#x27;valore&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;.seg-ctl button[data-fi]&#x27;), function(b){ return {id: b.getAttribute(&#x27;data-fi&#x27;), nome: __allTx(b), desc: __allT(b.querySelector(&#x27;small&#x27;)), on: b.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;}; });
+ if(v === &#x27;smart&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;#comboCtl button&#x27;), function(b){ return {id: b.getAttribute(&#x27;data-gs&#x27;), nome: __allTx(b), desc: __allT(b.querySelector(&#x27;span&#x27;)), on: b.classList.contains(&#x27;active&#x27;)}; });
+ if(v === &#x27;stile&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table tbody tr&#x27;), function(tr, i){ var c = tr.querySelectorAll(&#x27;td&#x27;); return {id: &#x27;p&#x27; + (i + 1), nome: __allT(c[0]), desc: __allT(c[1]) + &#x27; azioni/obbligazioni&#x27;, on: false}; });
+ return null;
+ };
+ function __allSez(v, r, alloc, sez){
+ var al = window.__invAllocazioni(v); if(!al || !al.length) return sez;
+ if(v === &#x27;stile&#x27;){
+ if(alloc === &#x27;tutte&#x27;) return sez;
+ var k = al.map(function(a){ return a.id; }).indexOf(alloc); if(k &lt; 0) return sez;
+ var ths = Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table thead th&#x27;), __allT), tds = Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table tbody tr&#x27;)[k].querySelectorAll(&#x27;td&#x27;), __allT);
+ var righe = ths.slice(1).map(function(h, i){ return [h, tds[i + 1] || &#x27;–&#x27;]; });
+ var pos = -1;
+ sez.forEach(function(s, i){ if(/Percors/i.test(s.t) &amp;&amp; s.parti.some(function(p){ return p[0] === &#x27;tab&#x27;; })){ s.parti = s.parti.filter(function(p){ return p[0] !== &#x27;tab&#x27;; }); pos = i; } });
+ var nuova = {t: tds[0], parti: [[&#x27;tab&#x27;, righe], [&#x27;testo&#x27;, &#x27;In modalità Automatica il Percorso usa la sua Linea e lo switch può passare solo a Linee dello stesso Percorso. Il Percorso scelto alla sottoscrizione non si cambia più.&#x27;]], p: 1};
+ sez.splice(pos &gt;= 0 ? pos + 1 : Math.min(1, sez.length), 0, nuova);
+ return sez;
+ }
+ var cambio = v === &#x27;valore&#x27; ? &#x27;Dopo 1 anno si può cambiare combinazione.&#x27; : &#x27;Si può cambiare combinazione una volta all\&#x27;anno, con effetto dalla ricorrenza successiva.&#x27;;
+ var nuovaS;
+ if(alloc === &#x27;tutte&#x27;){
+ nuovaS = {t: &#x27;Le combinazioni possibili&#x27;, parti: [[&#x27;tab&#x27;, al.map(function(a){ return [a.nome, __espandi(a.desc)]; })], [&#x27;testo&#x27;, &#x27;Alla sottoscrizione si sceglie una delle combinazioni. &#x27; + cambio]], p: 1};
+ } else {
+ var a = al.filter(function(x){ return x.id === alloc; })[0]; if(!a) return sez;
+ var sel = v === &#x27;valore&#x27; ? &#x27;.seg-ctl button[data-fi]&#x27; : &#x27;#comboCtl button&#x27;, btn = Array.prototype.filter.call(r.querySelectorAll(sel), function(b){ return b.getAttribute(v === &#x27;valore&#x27; ? &#x27;data-fi&#x27; : &#x27;data-gs&#x27;) === alloc; })[0];
+ var prima = Array.prototype.filter.call(r.querySelectorAll(sel), function(b){ return v === &#x27;valore&#x27; ? b.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27; : b.classList.contains(&#x27;active&#x27;); })[0];
+ var espo = [], rischio = &#x27;&#x27;;
+ try{
+ if(btn &amp;&amp; btn !== prima) btn.click();
+ var lg = r.querySelector(&#x27;.exp-legend&#x27;) || r.querySelector(&#x27;.exposure .legend-list&#x27;);
+ espo = lg ? Array.prototype.map.call(lg.querySelectorAll(&#x27;li&#x27;), function(li){ return [__allT(li.querySelector(&#x27;.ln&#x27;)), __allT(li.querySelector(&#x27;b&#x27;))]; }).filter(function(x){ return x[0] &amp;&amp; x[1]; }) : [];
+ var fl = r.querySelector(&#x27;.risk-marker .flag&#x27;); rischio = fl ? __allT(fl).split(&#x27;·&#x27;)[0].trim() : &#x27;&#x27;;
+ } finally { if(btn &amp;&amp; prima &amp;&amp; btn !== prima) prima.click(); }
+ var parti = [[&#x27;testo&#x27;, a.nome + &#x27;: &#x27; + __espandi(a.desc) + &#x27;. &#x27; + cambio]];
+ if(espo.length){ parti.push([&#x27;gr&#x27;, &#x27;Esposizione complessiva stimata&#x27;]); parti.push([&#x27;tab&#x27;, espo]); parti.push([&#x27;nota&#x27;, &#x27;Stima della composizione complessiva del contratto con questa combinazione, sulla base dei dati di composizione più recenti.&#x27;]); }
+ nuovaS = {t: &#x27;La combinazione: &#x27; + a.nome, parti: parti, p: 1};
+ }
+ var dove = sez.length &amp;&amp; /^In breve$/.test(sez[0].t) ? 1 : 0;
+ sez.splice(dove, 0, nuovaS);
+ return sez;
+ }
+
+ window.__invSpiega = function(v, alloc){
+ riempi();
+ var r = document.getElementById(&#x27;view-&#x27; + v); if(!r) return null;
+ var h1 = r.querySelector(&#x27;header.hero h1&#x27;), tag = r.querySelector(&#x27;.hero-tag&#x27;);
+ var t = function(e){ return e ? e.textContent.replace(/\s+/g, &#x27; &#x27;).trim() : &#x27;&#x27;; };
+ var sez = __spiegaDi(r);
+ if(alloc){ try{ sez = __allSez(v, r, alloc, sez); }catch(e){} }
+ return {v: v, nome: t(h1) || r.getAttribute(&#x27;data-titolo&#x27;), tag: t(tag).replace(/\.$/, &#x27;&#x27;), sezioni: sez};
  };
  window.__invSintesi = function(v, completo){
    riempi();
@@ -13818,6 +13868,8 @@ function disegnaDati(){
         '<div class="cmp"><span>TFR</span><div class="sg" data-pip-tfr><button type="button" data-t="1" aria-pressed="' + !!PP.tfr + '">Nel fondo</button><button type="button" data-t="0" aria-pressed="' + !PP.tfr + '">Non conferito</button></div></div>';
       if(formatoScelto === 'spiega') corpo = '';
     }
+    if(formatoScelto === 'spiega' && /^(valore|smart|stile)$/.test(v)){ var al = allocDi(v); if(al && al.length){ var sc = allocScelta(v, al);
+      corpo = '<label class="cmp"><span>' + (v === 'stile' ? 'Percorso da spiegare' : 'Combinazione da spiegare') + '</span><select data-alloc="' + v + '"><option value="tutte"' + (sc === 'tutte' ? ' selected' : '') + '>' + (v === 'stile' ? 'Tutti i Percorsi' : 'Tutte le combinazioni') + '</option>' + al.map(function(a){ return '<option value="' + esc(a.id) + '"' + (sc === a.id ? ' selected' : '') + '>' + esc(a.nome + (a.desc ? ' · ' + a.desc : '')) + '</option>'; }).join('') + '</select></label>'; } }
     if(v === 'semplice'){ var vs = verificaSemplice(); if(vs.serve) corpo += '<div class="verif-s' + (vs.ok ? ' ok' : '') + '">' + (vs.ok ? '✓ Massimali di oggi verificati sulla polizza.' : '<b>Da verificare prima del prospetto</b><span>Integrazione (' + vs.mancano.join(', ') + '): controlla sulla polizza i massimali di oggi e la fascia d\'età alla decorrenza. Se sono diversi dalla tabella, correggili nella scheda.</span><label><input type="checkbox" data-verifica="1"> Ho verificato: i massimali di oggi sono corretti</label><button type="button" class="vai" data-vai="semplice">Correggi nella scheda →</button>') + '</div>'; }
     if(v === 'semplice' && formatoScelto === 'spiega'){ var SS = smSel(); corpo += '<div class="cmp"><span>Soluzioni da spiegare</span><div class="sg" data-smsel style="flex-wrap:wrap">' + [['s1', 'Lesioni'], ['s2', 'Interventi chirurgici'], ['s3', 'Minori'], ['s4', 'Diarie'], ['s5', 'Grandi cure']].map(function(x){ return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + !!SS[x[0]] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
     if(area(v) === 'az') corpo = formatoScelto === 'spiega' ? '' : '<p class="nodati">I dati si impostano nella scheda Aziende: il prospetto usa quelli inseriti lì (' + esc(riassunto(v)) + ').</p>';
@@ -13833,6 +13885,7 @@ var aperte = {};
 function campiDi(v){ var c = CAMPI[v] || []; return formatoScelto === 'spiega' ? c.filter(function(x){ return x.l === 'Versione' || x.l === 'Proposta' || /^Decorrenza/.test(x.l); }) : c; }
 /* una riga che riassume i dati, visibile anche a pannello chiuso */
 function riassunto(v){
+  if(formatoScelto === 'spiega' && /^(valore|smart|stile)$/.test(v)){ var al = allocDi(v); if(al && al.length){ var sc = allocScelta(v, al), a = al.filter(function(x){ return x.id === sc; })[0]; return 'Da spiegare: ' + (a ? a.nome : (v === 'stile' ? 'tutti i Percorsi' : 'tutte le combinazioni')); } }
   if(area(v) === 'az') return window.__az ? window.__az.riassunto(v.slice(3)) : '';
   if(v === 'pip' && window.__pip) return window.__pip.riassunto();
   var d = docDi(v), out = [];
@@ -13868,7 +13921,10 @@ $('#dati').addEventListener('input', function(e){
   var sl = t.closest('.sol'), rs = sl && sl.querySelector('.rs'); if(rs && !sl.classList.contains('att')) rs.textContent = riassunto(v);
   aggiornaAnteprima();
 });
-$('#dati').addEventListener('change', function(e){ if(e.target.matches('[data-verifica]') && e.target.checked){ try{ fSal.contentWindow.__smVerificaTutte(); }catch(x){} $('#stato3').textContent = ''; disegnaDati(); aggiornaAnteprima(); } });
+var ALLOC = {};
+function allocDi(v){ try{ return fInv.contentWindow.__invAllocazioni ? fInv.contentWindow.__invAllocazioni(v) : null; }catch(e){ return null; } }
+function allocScelta(v, al){ if(ALLOC[v] && (ALLOC[v] === 'tutte' || al.some(function(a){ return a.id === ALLOC[v]; }))) return ALLOC[v]; var on = al.filter(function(a){ return a.on; })[0]; return on ? on.id : 'tutte'; }
+$('#dati').addEventListener('change', function(e){ if(e.target.matches('[data-alloc]')){ var va = e.target.getAttribute('data-alloc'); ALLOC[va] = e.target.value; aperte[va] = true; disegnaDati(); aggiornaAnteprima(); return; } if(e.target.matches('[data-verifica]') && e.target.checked){ try{ fSal.contentWindow.__smVerificaTutte(); }catch(x){} $('#stato3').textContent = ''; disegnaDati(); aggiornaAnteprima(); } });
 $('#dati').addEventListener('click', function(e){
   var smb = e.target.closest('[data-smsel] button');
   if(smb){ var kk = smb.getAttribute('data-k'), S = smSel(); if(S[kk]){ if(Object.keys(S).length > 1) delete S[kk]; } else S[kk] = 1; smSel(); disegnaDati(); aggiornaAnteprima(); return; }
@@ -14109,7 +14165,7 @@ function componiParti(){
     var conta = function(v){ return (VARIANTI[v] || []).length; };
     var dati = [];
     inv.forEach(function(v){
-      if(spie){ dati.push(fInv.contentWindow.__invSpiega(v)); return; }
+      if(spie){ var al0 = allocDi(v); dati.push(fInv.contentWindow.__invSpiega(v, al0 && al0.length ? allocScelta(v, al0) : null)); return; }
       var n = conta(v);
       var o = fInv.contentWindow.__invSintesi(v, comp); if(!o) return;
       /* più proposte: una tabella di confronto in testa, poi il prodotto spiegato una volta sola */
