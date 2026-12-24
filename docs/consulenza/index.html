@@ -12255,7 +12255,7 @@ function __spiegaDi(root){
  var r = document.getElementById(&#x27;view-&#x27; + v); if(!r) return null;
  if(v === &#x27;valore&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;.seg-ctl button[data-fi]&#x27;), function(b){ return {id: b.getAttribute(&#x27;data-fi&#x27;), nome: __allTx(b), desc: __allT(b.querySelector(&#x27;small&#x27;)), on: b.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;}; });
  if(v === &#x27;smart&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;#comboCtl button&#x27;), function(b){ return {id: b.getAttribute(&#x27;data-gs&#x27;), nome: __allTx(b), desc: __allT(b.querySelector(&#x27;span&#x27;)), on: b.classList.contains(&#x27;active&#x27;)}; });
- if(v === &#x27;stile&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table tbody tr&#x27;), function(tr, i){ var c = tr.querySelectorAll(&#x27;td&#x27;); return {id: &#x27;p&#x27; + (i + 1), nome: __allT(c[0]), desc: __allT(c[1]) + &#x27; azioni/obbligazioni&#x27;, on: false}; });
+ if(v === &#x27;stile&#x27;) return Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table tbody tr&#x27;), function(tr, i){ var c = tr.querySelectorAll(&#x27;td&#x27;); return {id: &#x27;p&#x27; + (i + 1), nome: __allT(c[0]), desc: __allT(c[1]) + &#x27; azioni/obbligazioni&#x27;, gsMin: parseInt((__allT(c[2]).match(/(\d+)%/) || [0, 10])[1], 10), on: false}; });
  return null;
  };
  function __allSez(v, r, alloc, sez){
@@ -12295,14 +12295,72 @@ function __spiegaDi(root){
  return sez;
  }
 
+
+ /* guida (&quot;solo spiegazione&quot;): testi scritti per il cliente, senza importi e senza tecnicismi */
+ var MOTORI = [[&#x27;Gestione Separata Fondo Euro San Giorgio&#x27;, &#x27;È la parte stabile. Investe soprattutto in titoli di Stato e obbligazioni e ogni anno consolida il risultato: quello che è stato riconosciuto non si perde più. Rende con continuità, senza grandi salti.&#x27;],
+  [&#x27;Fondo Interno Allocazione Dinamica&#x27;, &#x27;È la parte che cerca la crescita. Investe soprattutto in azioni di imprese di tutto il mondo: il suo valore sale e scende con i mercati, ed è pensato per chi può aspettare qualche anno.&#x27;]];
+ var NOTA_INV = &#x27;Documento illustrativo. La parte investita in fondi non ha garanzie di rendimento e il suo valore può scendere; i rendimenti passati non sono indicativi di quelli futuri. Prima della sottoscrizione leggere KID, DIP aggiuntivo e Condizioni di assicurazione.&#x27;;
+ function __stilePercorsi(r){ return Array.prototype.map.call(r.querySelectorAll(&#x27;#percorsi table tbody tr&#x27;), function(tr, i){ var c = Array.prototype.map.call(tr.querySelectorAll(&#x27;td&#x27;), __allT); var az = parseInt(c[1], 10) || 0, mn = parseInt((c[2].match(/(\d+)%/) || [0, 10])[1], 10); return {n: i + 1, nome: c[0], az: az, gsMin: mn, tetto: c[3], oriz: c[4], bonus: c[5] &amp;&amp; c[5] !== &#x27;–&#x27; ? c[5] : &#x27;&#x27;}; }); }
+ var PROFILO = {1: &#x27;più prudente&#x27;, 2: &#x27;equilibrato&#x27;, 3: &#x27;più dinamico&#x27;};
+ function __stileSez(r, alloc){
+  var P = __stilePercorsi(r), S = [];
+  var m = /^p(\d)(?:;gs=(\d+))?(?:;rb=(\d))?$/.exec(alloc || &#x27;&#x27;);
+  if(!m){
+   S.push({t: &#x27;I sei Percorsi&#x27;, parti: [[&#x27;testo&#x27;, &#x27;I Percorsi sono tre coppie: 1 e 4, 2 e 5, 3 e 6. In ogni coppia la Linea di fondi è la stessa; cambia il tempo per cui il Percorso è pensato, e nei Percorsi 4, 5 e 6 al sesto anno c\&#x27;è un bonus fedeltà dell\&#x27;1%.&#x27;],
+    [&#x27;tab&#x27;, P.map(function(p){ return [p.nome, PROFILO[(p.n - 1) % 3 + 1] + &#x27;: &#x27; + p.az + &#x27;% in azioni nella Linea, almeno &#x27; + p.gsMin + &#x27;% in Gestione Separata, orizzonte &#x27; + p.oriz + (p.bonus ? &#x27;, bonus fedeltà&#x27; : &#x27;&#x27;)]; })]], p: 1});
+   S.push({t: &#x27;Entrare un passo alla volta&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Con il servizio Ribilancia, scelto alla firma, il capitale parte quasi tutto in Gestione Separata (il 90% o il 70%) e ogni tre mesi una parte passa ai fondi, in 2, 3 o 5 anni, fino alla ripartizione scelta. Così l\&#x27;ingresso sui mercati non dipende da un solo giorno. L\&#x27;ingresso in 5 anni è possibile da 50.000 €.&#x27;]], p: 1});
+   return S;
+  }
+  var p = P[+m[1] - 1]; if(!p) return S;
+  var gs = m[2] ? Math.max(p.gsMin, Math.min(50, +m[2])) : p.gsMin, fo = 100 - gs, azC = Math.round(fo * p.az / 100);
+  S.push({t: &#x27;Il Percorso: &#x27; + p.nome, parti: [[&#x27;testo&#x27;, &#x27;Un Percorso &#x27; + PROFILO[(p.n - 1) % 3 + 1] + &#x27;, pensato per almeno &#x27; + p.oriz + &#x27;. Il &#x27; + gs + &#x27;% del capitale va in Gestione Separata e il &#x27; + fo + &#x27;% nella Linea &#x27; + p.n + &#x27;, che oggi ha circa il &#x27; + p.az + &#x27;% in azioni: in tutto, circa &#x27; + azC + &#x27; euro su 100 sono investiti in azioni.&#x27; + (p.bonus ? &#x27; Al sesto anno arriva un bonus fedeltà dell\&#x27;1% del premio iniziale.&#x27; : &#x27;&#x27;)],
+   [&#x27;tab&#x27;, [[&#x27;In Gestione Separata&#x27;, gs + &#x27;% (in questo Percorso dal &#x27; + p.gsMin + &#x27;% al 50%)&#x27;], [&#x27;Nella Linea di fondi&#x27;, fo + &#x27;%&#x27;], [&#x27;Azioni sul totale, circa&#x27;, azC + &#x27;%&#x27;], [&#x27;Orizzonte consigliato&#x27;, p.oriz]].concat(p.bonus ? [[&#x27;Bonus fedeltà&#x27;, &#x27;1% al sesto anno&#x27;]] : [])],
+   [&#x27;nota&#x27;, &#x27;Il Percorso si sceglie alla firma e non si cambia più. La ripartizione tra Gestione Separata e fondi si può invece spostare nel tempo, restando dentro i limiti del Percorso.&#x27;]], p: 1});
+  var rb = +(m[3] || 0);
+  if(rb){
+   var ini = rb &lt;= 3 ? 90 : 70, anni = {1: 2, 2: 3, 3: 5}[(rb - 1) % 3 + 1];
+   S.push({t: &#x27;Ribilancia &#x27; + rb + &#x27;: entrare un passo alla volta&#x27;, parti: [[&#x27;testo&#x27;, &#x27;All\&#x27;inizio il &#x27; + ini + &#x27;% del capitale va in Gestione Separata e il &#x27; + (100 - ini) + &#x27;% nei fondi. Poi, ogni tre mesi, una parte passa automaticamente ai fondi, senza costi, finché dopo &#x27; + anni + &#x27; anni si arriva alla ripartizione scelta (&#x27; + gs + &#x27;% in Gestione Separata, &#x27; + fo + &#x27;% nei fondi).&#x27;],
+    [&#x27;punti&#x27;, [[&#x27;Perché&#x27;, &#x27;Si entra sui mercati in tanti momenti diversi invece che in un giorno solo: un primo anno difficile pesa molto meno.&#x27;], [&#x27;Il rovescio&#x27;, &#x27;Se i mercati salgono subito, si parte un po\&#x27; più piano.&#x27;], [&#x27;Da sapere&#x27;, &#x27;Si sceglie solo alla firma; mentre è in corso non si possono fare spostamenti da e verso la Gestione Separata.&#x27; + (anni === 5 ? &#x27; L\&#x27;ingresso in 5 anni richiede un premio di almeno 50.000 €.&#x27; : &#x27;&#x27;)]]]], p: 1});
+  }
+  return S;
+ }
+ function __guida(v, r, alloc){
+  var S = [];
+  if(v === &#x27;valore&#x27;){
+   S.push({t: &#x27;In breve&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Un investimento a premio unico, da almeno 5.000 €, che divide il capitale tra due motori: uno stabile e uno che cerca la crescita sui mercati. Si sceglie quanto dare a ciascuno, e dopo un anno si può cambiare.&#x27;]], p: 1});
+   S.push({t: &#x27;I due motori&#x27;, parti: [[&#x27;punti&#x27;, MOTORI]], p: 1});
+   S.push({t: &#x27;Che cosa si può fare nel tempo&#x27;, parti: [[&#x27;punti&#x27;, [[&#x27;Aggiungere&#x27;, &#x27;Nei primi 10 anni si possono fare versamenti aggiuntivi, da 5.000 € ciascuno.&#x27;], [&#x27;Cambiare&#x27;, &#x27;Dopo un anno si può passare all\&#x27;altra combinazione.&#x27;], [&#x27;Riprendere i soldi&#x27;, &#x27;Dopo un anno si può chiedere il riscatto, di tutto o di una parte, al valore del momento.&#x27;]]]], p: 1});
+   S.push({t: &#x27;La protezione inclusa&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Nei primi 10 anni, se l\&#x27;assicurato viene a mancare, ai beneficiari va almeno la somma dei premi investiti, anche se i mercati sono scesi.&#x27;]], p: 1});
+  } else if(v === &#x27;oro&#x27;){
+   S.push({t: &#x27;In breve&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Tutto il capitale nella Gestione Separata Fondo Euro San Giorgio: una soluzione a basso rischio per la parte del patrimonio che deve restare stabile. Premio unico da almeno 5.000 €, orizzonte consigliato di 5 anni.&#x27;]], p: 1});
+   S.push({t: &#x27;Come funziona&#x27;, parti: [[&#x27;punti&#x27;, [MOTORI[0], [&#x27;Il rendimento&#x27;, &#x27;Viene dagli interessi dei titoli in portafoglio e si aggiunge al capitale anno dopo anno. Non c\&#x27;è una garanzia di rendimento minimo.&#x27;]]]], p: 1});
+   S.push({t: &#x27;Che cosa si può fare nel tempo&#x27;, parti: [[&#x27;punti&#x27;, [[&#x27;Aggiungere&#x27;, &#x27;Versamenti aggiuntivi da 5.000 €, quando si vuole, fin da subito.&#x27;], [&#x27;Riprendere i soldi&#x27;, &#x27;Dopo un anno si può chiedere il riscatto, di tutto o di una parte (fino a due riscatti parziali all\&#x27;anno).&#x27;]]]], p: 1});
+   S.push({t: &#x27;La protezione inclusa&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Se l\&#x27;assicurato viene a mancare, ai beneficiari va almeno il capitale investito.&#x27;]], p: 1});
+  } else if(v === &#x27;smart&#x27;){
+   S.push({t: &#x27;In breve&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Un piano di risparmio con una rata mensile, da 70 € al mese, per 10 o 15 anni. Ogni rata si divide tra un motore stabile e uno che cerca la crescita, secondo la combinazione scelta. Si può aggiungere una protezione per decesso e lesioni.&#x27;]], p: 1});
+   S.push({t: &#x27;I due motori&#x27;, parti: [[&#x27;punti&#x27;, MOTORI]], p: 1});
+   S.push({t: &#x27;La protezione&#x27;, parti: [[&#x27;punti&#x27;, [[&#x27;Già inclusa&#x27;, &#x27;Se l\&#x27;assicurato viene a mancare, ai beneficiari va almeno quanto versato nella Gestione Separata.&#x27;], [&#x27;Light&#x27;, &#x27;Aggiunge una protezione a scelta: un capitale in più in caso di decesso, oppure un indennizzo in caso di lesioni da infortunio o malattia.&#x27;], [&#x27;Full&#x27;, &#x27;Le aggiunge tutte e due, a un costo più basso che prenderle separatamente. Con una protezione la rata parte da 100 € al mese.&#x27;]]]], p: 1});
+   S.push({t: &#x27;Che cosa si può fare nel tempo&#x27;, parti: [[&#x27;punti&#x27;, [[&#x27;Aggiungere&#x27;, &#x27;Oltre alla rata, versamenti aggiuntivi da 500 a 5.000 € l\&#x27;anno, quando si vuole.&#x27;], [&#x27;Cambiare&#x27;, &#x27;Una volta all\&#x27;anno si può cambiare combinazione.&#x27;], [&#x27;Riprendere i soldi&#x27;, &#x27;Il riscatto è possibile dopo almeno 2 anni e 2 annualità di rate versate.&#x27;]]]], p: 1});
+  } else if(v === &#x27;stile&#x27;){
+   S.push({t: &#x27;In breve&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Un investimento a premio unico, da almeno 20.000 €, che unisce la Gestione Separata a una Linea di fondi gestita da Alleanza. Si sceglie uno dei sei Percorsi: decide quanta parte va nei fondi, quanto rischio si prende e per quanto tempo è pensato l\&#x27;investimento.&#x27;]], p: 1});
+   S = S.concat(__stileSez(r, alloc));
+   S.push({t: &#x27;La Gestione Separata e i fondi&#x27;, parti: [[&#x27;punti&#x27;, [MOTORI[0], [&#x27;La Linea di fondi&#x27;, &#x27;Alleanza sceglie e combina fondi azionari e obbligazionari di diverse case di gestione, e li ribilancia nel tempo. Più la Linea è dinamica, più può salire e scendere.&#x27;]]]], p: 1});
+   S.push({t: &#x27;Che cosa si può fare nel tempo&#x27;, parti: [[&#x27;punti&#x27;, [[&#x27;Aggiungere&#x27;, &#x27;Versamenti aggiuntivi da 5.000 €.&#x27;], [&#x27;Spostare&#x27;, &#x27;La ripartizione tra Gestione Separata e fondi si può cambiare, nei limiti del Percorso.&#x27;], [&#x27;Riprendere i soldi&#x27;, &#x27;Dopo un anno si può chiedere il riscatto, di tutto o di una parte, al valore del momento.&#x27;]]]], p: 1});
+   S.push({t: &#x27;La protezione inclusa&#x27;, parti: [[&#x27;testo&#x27;, &#x27;Nei primi 6 anni, se l\&#x27;assicurato viene a mancare, ai beneficiari va almeno la somma dei premi investiti. Dopo, la garanzia resta sulla parte in Gestione Separata.&#x27;]], p: 1});
+  } else return null;
+  if(v === &#x27;valore&#x27; || v === &#x27;smart&#x27;){ var tmp = [S[0]]; S = __allSez(v, r, alloc || &#x27;tutte&#x27;, tmp).concat(S.slice(1)); }
+  S.push({t: &#x27;Da sapere&#x27;, parti: [[&#x27;nota&#x27;, NOTA_INV]], p: 2});
+  return S;
+ }
  window.__invSpiega = function(v, alloc){
  riempi();
  var r = document.getElementById(&#x27;view-&#x27; + v); if(!r) return null;
  var h1 = r.querySelector(&#x27;header.hero h1&#x27;), tag = r.querySelector(&#x27;.hero-tag&#x27;);
  var t = function(e){ return e ? e.textContent.replace(/\s+/g, &#x27; &#x27;).trim() : &#x27;&#x27;; };
- var sez = __spiegaDi(r);
- if(alloc){ try{ sez = __allSez(v, r, alloc, sez); }catch(e){} }
- return {v: v, nome: t(h1) || r.getAttribute(&#x27;data-titolo&#x27;), tag: t(tag).replace(/\.$/, &#x27;&#x27;), sezioni: sez};
+ var sez = null; try{ sez = __guida(v, r, alloc); }catch(e){ sez = null; }
+ if(!sez){ sez = __spiegaDi(r); if(alloc){ try{ sez = __allSez(v, r, alloc, sez); }catch(e){} } }
+ var TAGG = {stile: &#x27;Gestione Separata e Linee di fondi&#x27;, valore: &#x27;Due motori, una scelta&#x27;, smart: &#x27;Un piano di risparmio mensile&#x27;, oro: &#x27;La parte stabile del patrimonio&#x27;};
+ return {v: v, nome: t(h1) || r.getAttribute(&#x27;data-titolo&#x27;), tag: TAGG[v] || t(tag).replace(/\.$/, &#x27;&#x27;), sezioni: sez};
  };
  window.__invSintesi = function(v, completo){
    riempi();
@@ -13370,7 +13428,7 @@ function __spiegaDi(root){
 (function(){
 'use strict';
 var SAL = [['confronto','Perché parlarne','I dati della salute in Italia'],['ruota','Gli imprevisti','La ruota degli imprevisti'],['persempre','PerSempre','Non autosufficienza'],['peramore','PerAmore','Protezione della famiglia'],['semplice','Semplice','Infortuni e malattia'],['wsalute','WSalute','Sanità integrativa'],['casasemplice','Casa Semplice','Casa e vita privata']];
-var INV = [['scenari','Scenari globali','Il contesto dei mercati'],['tempo','Effetto tempo','Il costo di aspettare'],['sogni','I tuoi sogni','Il termometro degli obiettivi'],['valore','Orizzonte Valore','Investimento a premio unico'],['oro','ValoreOro','Gestione Separata a premio unico'],['smart','Orizzonte Smart','Piano di risparmio'],['stile','Stile Unico','Gestione Separata e Linee di OICR'],['lettera','Lettera dal futuro','Il racconto della proposta']];
+var INV = [['scenari','Scenari globali','Il contesto dei mercati'],['tempo','Effetto tempo','Il costo di aspettare'],['sogni','I tuoi sogni','Il termometro degli obiettivi'],['valore','Orizzonte Valore','Investimento a premio unico'],['oro','ValoreOro','Gestione Separata a premio unico'],['smart','Orizzonte Smart','Piano di risparmio'],['stile','Stile Unico','Gestione Separata e Linee di fondi'],['lettera','Lettera dal futuro','Il racconto della proposta']];
 var PREV = [['pip','Alleata Previdenza','Previdenza complementare'],['eta67','Tu a 67 anni','La pensione che ti aspetta']];
 var TUTTE = SAL.concat(INV, PREV);
 /* schede Aziende nel prospetto: id con prefisso az_, dati dal modulo Aziende */
@@ -13869,6 +13927,12 @@ function disegnaDati(){
       if(formatoScelto === 'spiega') corpo = '';
     }
     if(formatoScelto === 'spiega' && /^(valore|smart|stile)$/.test(v)){ var al = allocDi(v); if(al && al.length){ var sc = allocScelta(v, al);
+      if(v === 'stile'){ var ms0 = /^p(\d)(?:;gs=(\d+))?(?:;rb=(\d))?$/.exec(sc), pc = ms0 ? al[+ms0[1] - 1] : null;
+        corpo = '<label class="cmp"><span>Percorso da spiegare</span><select data-alloc-st="p"><option value="tutte"' + (pc ? '' : ' selected') + '>Tutti i Percorsi</option>' + al.map(function(a){ return '<option value="' + a.id + '"' + (pc === a ? ' selected' : '') + '>' + esc(a.nome + ' · ' + a.desc) + '</option>'; }).join('') + '</select></label>';
+        if(pc){ var gsS = ms0[2] ? +ms0[2] : pc.gsMin, rbS = +(ms0[3] || 0), qq = []; for(var q = pc.gsMin; q <= 50; q += 10) qq.push(q);
+          corpo += '<label class="cmp"><span>Quota in Gestione Separata</span><select data-alloc-st="gs">' + qq.map(function(q){ return '<option value="' + q + '"' + (q === gsS ? ' selected' : '') + '>' + q + '% in Gestione Separata · ' + (100 - q) + '% nei fondi</option>'; }).join('') + '</select></label>' +
+            '<label class="cmp"><span>Ribilancia</span><select data-alloc-st="rb">' + [[0, 'Nessuno: si entra subito'], [1, 'Ribilancia 1 · parte dal 90% in Gestione Separata, 2 anni'], [2, 'Ribilancia 2 · parte dal 90%, 3 anni'], [3, 'Ribilancia 3 · parte dal 90%, 5 anni (da 50.000 €)'], [4, 'Ribilancia 4 · parte dal 70% in Gestione Separata, 2 anni'], [5, 'Ribilancia 5 · parte dal 70%, 3 anni'], [6, 'Ribilancia 6 · parte dal 70%, 5 anni (da 50.000 €)']].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === rbS ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
+      } else
       corpo = '<label class="cmp"><span>' + (v === 'stile' ? 'Percorso da spiegare' : 'Combinazione da spiegare') + '</span><select data-alloc="' + v + '"><option value="tutte"' + (sc === 'tutte' ? ' selected' : '') + '>' + (v === 'stile' ? 'Tutti i Percorsi' : 'Tutte le combinazioni') + '</option>' + al.map(function(a){ return '<option value="' + esc(a.id) + '"' + (sc === a.id ? ' selected' : '') + '>' + esc(a.nome + (a.desc ? ' · ' + a.desc : '')) + '</option>'; }).join('') + '</select></label>'; } }
     if(v === 'semplice'){ var vs = verificaSemplice(); if(vs.serve) corpo += '<div class="verif-s' + (vs.ok ? ' ok' : '') + '">' + (vs.ok ? '✓ Massimali di oggi verificati sulla polizza.' : '<b>Da verificare prima del prospetto</b><span>Integrazione (' + vs.mancano.join(', ') + '): controlla sulla polizza i massimali di oggi e la fascia d\'età alla decorrenza. Se sono diversi dalla tabella, correggili nella scheda.</span><label><input type="checkbox" data-verifica="1"> Ho verificato: i massimali di oggi sono corretti</label><button type="button" class="vai" data-vai="semplice">Correggi nella scheda →</button>') + '</div>'; }
     if(v === 'semplice' && formatoScelto === 'spiega'){ var SS = smSel(); corpo += '<div class="cmp"><span>Soluzioni da spiegare</span><div class="sg" data-smsel style="flex-wrap:wrap">' + [['s1', 'Lesioni'], ['s2', 'Interventi chirurgici'], ['s3', 'Minori'], ['s4', 'Diarie'], ['s5', 'Grandi cure']].map(function(x){ return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + !!SS[x[0]] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
@@ -13885,7 +13949,7 @@ var aperte = {};
 function campiDi(v){ var c = CAMPI[v] || []; return formatoScelto === 'spiega' ? c.filter(function(x){ return x.l === 'Versione' || x.l === 'Proposta' || /^Decorrenza/.test(x.l); }) : c; }
 /* una riga che riassume i dati, visibile anche a pannello chiuso */
 function riassunto(v){
-  if(formatoScelto === 'spiega' && /^(valore|smart|stile)$/.test(v)){ var al = allocDi(v); if(al && al.length){ var sc = allocScelta(v, al), a = al.filter(function(x){ return x.id === sc; })[0]; return 'Da spiegare: ' + (a ? a.nome : (v === 'stile' ? 'tutti i Percorsi' : 'tutte le combinazioni')); } }
+  if(formatoScelto === 'spiega' && /^(valore|smart|stile)$/.test(v)){ var al = allocDi(v); if(al && al.length){ var sc = allocScelta(v, al), a = al.filter(function(x){ return x.id === sc.split(';')[0]; })[0], ex = /gs=(\d+)/.exec(sc), rb = /rb=(\d)/.exec(sc); return 'Da spiegare: ' + (a ? a.nome + (v === 'stile' ? ' · ' + (ex ? ex[1] : a.gsMin) + '% in Gestione Separata' + (rb ? ' · Ribilancia ' + rb[1] : '') : '') : (v === 'stile' ? 'tutti i Percorsi' : 'tutte le combinazioni')); } }
   if(area(v) === 'az') return window.__az ? window.__az.riassunto(v.slice(3)) : '';
   if(v === 'pip' && window.__pip) return window.__pip.riassunto();
   var d = docDi(v), out = [];
@@ -13923,8 +13987,9 @@ $('#dati').addEventListener('input', function(e){
 });
 var ALLOC = {};
 function allocDi(v){ try{ return fInv.contentWindow.__invAllocazioni ? fInv.contentWindow.__invAllocazioni(v) : null; }catch(e){ return null; } }
-function allocScelta(v, al){ if(ALLOC[v] && (ALLOC[v] === 'tutte' || al.some(function(a){ return a.id === ALLOC[v]; }))) return ALLOC[v]; var on = al.filter(function(a){ return a.on; })[0]; return on ? on.id : 'tutte'; }
-$('#dati').addEventListener('change', function(e){ if(e.target.matches('[data-alloc]')){ var va = e.target.getAttribute('data-alloc'); ALLOC[va] = e.target.value; aperte[va] = true; disegnaDati(); aggiornaAnteprima(); return; } if(e.target.matches('[data-verifica]') && e.target.checked){ try{ fSal.contentWindow.__smVerificaTutte(); }catch(x){} $('#stato3').textContent = ''; disegnaDati(); aggiornaAnteprima(); } });
+function allocScelta(v, al){ if(ALLOC[v] && (ALLOC[v] === 'tutte' || al.some(function(a){ return a.id === ALLOC[v] || ALLOC[v].indexOf(a.id + ';') === 0; }))) return ALLOC[v]; var on = al.filter(function(a){ return a.on; })[0]; return on ? on.id : 'tutte'; }
+$('#dati').addEventListener('change', function(e){ if(e.target.matches('[data-alloc-st]')){ var bx = e.target.closest('.corpo'), gv = function(k){ var x = bx.querySelector('[data-alloc-st="' + k + '"]'); return x ? x.value : ''; }, pv = gv('p'); if(e.target.getAttribute('data-alloc-st') === 'p') ALLOC.stile = pv; else ALLOC.stile = pv === 'tutte' ? 'tutte' : pv + (gv('gs') ? ';gs=' + gv('gs') : '') + (+gv('rb') ? ';rb=' + gv('rb') : ''); aperte.stile = true; disegnaDati(); aggiornaAnteprima(); return; }
+  if(e.target.matches('[data-alloc]')){ var va = e.target.getAttribute('data-alloc'); ALLOC[va] = e.target.value; aperte[va] = true; disegnaDati(); aggiornaAnteprima(); return; } if(e.target.matches('[data-verifica]') && e.target.checked){ try{ fSal.contentWindow.__smVerificaTutte(); }catch(x){} $('#stato3').textContent = ''; disegnaDati(); aggiornaAnteprima(); } });
 $('#dati').addEventListener('click', function(e){
   var smb = e.target.closest('[data-smsel] button');
   if(smb){ var kk = smb.getAttribute('data-k'), S = smSel(); if(S[kk]){ if(Object.keys(S).length > 1) delete S[kk]; } else S[kk] = 1; smSel(); disegnaDati(); aggiornaAnteprima(); return; }
@@ -14075,6 +14140,7 @@ var RUOLI = {
   valore: ['Far crescere un capitale', 'Un premio unico diviso tra la stabilità della Gestione Separata e il potenziale del Fondo Interno.'],
   oro: ['Mettere al sicuro la parte stabile', 'Un premio unico interamente nella Gestione Separata Euro San Giorgio, con profilo di rischio basso.'],
   smart: ['Costruire un risparmio nel tempo', 'Un piano mensile flessibile tra Gestione Separata e Fondo Interno, con la protezione complementare scelta.'],
+  stile: ['Investire con un Percorso', 'Un premio unico tra Gestione Separata e una Linea di fondi, con il Percorso scelto in base al rischio e al tempo.'],
   az_crisi: ['Organizzare l\'impresa', 'Gli adeguati assetti chiesti dal Codice della crisi: accorgersi in tempo degli squilibri e tutelare chi amministra.'],
   az_tfr: ['Il TFR che fa risparmiare l\'impresa', 'Contributi, Fondo di garanzia, rivalutazione e imposte che l\'impresa non paga quando i dipendenti versano il TFR in un fondo.'],
   az_dip: ['Il TFR dei dipendenti', 'Quanto vale alla pensione il TFR versato in una forma di previdenza complementare, rispetto a lasciarlo in azienda.'],
